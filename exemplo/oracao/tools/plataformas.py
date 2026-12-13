@@ -122,3 +122,35 @@ def confere_limpo(arq):
         dado = f.read()
     sobra += [m.decode() for m in (b"x264 - core", b"Lavf", b"Lavc") if m in dado]
     return sobra
+
+
+# ------------------------------------------------------------------ master (o arquivo que vai pro ar)
+# Pra monetizar, poste sempre o MASTER: 1080x1920 em pé ou 1920x1080 deitado, 60 quadros por segundo,
+# H.264, do jeito que o render.py entregou. Nunca uma versão reduzida ou comprimida pra caber em limite
+# de envio. Antes de postar: python tools/confere_envio.py arquivo.mp4
+MASTER_TAMANHOS = {(1080, 1920): "em pé", (1920, 1080): "deitado"}
+MASTER_FPS = 60
+
+
+def confere_master(arq):
+    """Lista o que impede o arquivo de ser o master (lista vazia = pode postar)."""
+    import json
+    import subprocess
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                        "stream=width,height,r_frame_rate,avg_frame_rate,codec_name", "-of", "json", arq],
+                       capture_output=True, text=True)
+    try:
+        v = json.loads(r.stdout)["streams"][0]
+    except (ValueError, KeyError, IndexError):
+        return ["não é um vídeo que o ffprobe consiga ler"]
+    probs = []
+    w, h = int(v.get("width", 0)), int(v.get("height", 0))
+    if (w, h) not in MASTER_TAMANHOS:
+        probs.append(f"resolução {w}x{h} (o master é 1080x1920 em pé ou 1920x1080 deitado)")
+    n, _, d = (v.get("avg_frame_rate") or v.get("r_frame_rate") or "0/1").partition("/")
+    fps = float(n) / float(d or 1) if float(d or 1) else 0.0
+    if fps < MASTER_FPS - 1:
+        probs.append(f"{fps:.0f} quadros por segundo (o master é {MASTER_FPS})")
+    if v.get("codec_name") != "h264":
+        probs.append(f"codec {v.get('codec_name')} (o master é H.264)")
+    return probs

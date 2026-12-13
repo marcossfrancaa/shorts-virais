@@ -9,6 +9,7 @@ import math
 import os
 
 import fala
+import rig
 import ui
 from core import Tela, clamp, ease
 from shots import Roteiro
@@ -22,6 +23,13 @@ class Filme:
         tl_json = json.load(open(timeline or os.path.join(RAIZ, "voz", "timeline.json"), encoding="utf-8"))
         falas = os.path.join(RAIZ, "falas.json")
         cfg = json.load(open(falas, encoding="utf-8")) if os.path.exists(falas) else {}
+        # elenco fixo do canal (opcional, "elenco" no falas.json): aparência, cor e nome de cada personagem
+        import sys
+        sys.path.insert(0, os.path.join(RAIZ, "tools"))
+        import elenco
+        el = elenco.carrega(cfg, RAIZ)
+        elenco.aplica_vozes(cfg, el)
+        rig.LOOKS.update(elenco.looks(el, rig.LOOKS["voce"]))
         # "modo": "narrado" (padrão) ou "dialogo" (os personagens conversam; boca no volume
         # da voz e legenda na cor de cada um). Veja fala.py.
         self.modo = cfg.get("modo", "narrado")

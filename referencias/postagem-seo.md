@@ -43,6 +43,7 @@ Faça isto **a cada vídeo**, antes de entregar. Nada de título, tag ou hashtag
 - Público: **"Não, não é conteúdo para crianças"** quando não for (conteúdo infantil perde anúncio personalizado e comentários).
 - Idioma do vídeo e do título, categoria do nicho, playlist do tema.
 - "Conteúdo alterado ou sintético" (a pergunta de uso de IA): fica em **Não** por padrão. Só mude pra **Sim** quando o vídeo parece real: voz clonada de uma pessoa real, cena realista que pode passar por verdadeira, ou pessoa real dizendo ou fazendo o que não disse nem fez. Desenho/cartoon, como os desta skill, fica em **Não**. É o critério do próprio YouTube (Ajuda do YouTube, "Divulgação de conteúdo alterado ou sintético"). Veja `referencias/monetizacao.md`.
+- **Arquivo: sempre o master.** O vídeo do `render/` como saiu (1080x1920 em pé ou 1920x1080 deitado, 60 quadros por segundo). Nada de versão comprimida ou reduzida pra caber em limite de envio: o YouTube guarda a qualidade do que recebe, e vídeo enviado em 720p/30 nunca chega a 1080p60. Confira antes com `confere_envio.py`; se a ferramenta não aceitar o master, quem escolhe o arquivo é a pessoa.
 - Visibilidade: **Pública**. Nunca "Não listado" nem "Privado": vídeo não listado não entra no feed nem na busca e não tem como viralizar. Se for agendar, ele fica público na hora marcada.
 - Mesmo horário dos outros vídeos do canal. Depois de postar, faça a seção 9.
 

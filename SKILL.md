@@ -19,7 +19,7 @@ Versão desta pasta: arquivo `VERSAO`.
 Pastas:
 - `exemplo/oracao/` um vídeo completo de exemplo (nicho oração, formato desafio de dias; é só um exemplo de formato, não o padrão). Para um vídeo novo, copie a pasta e troque `falas.json` e `film/shots.py`.
   - `film/` o desenho: `core.py` (tela, câmera, formas), `rig.py` (boneco e rostos), `sets.py` (cenários), `ui.py` (legendas, DIA, contador, avisos, confete, CTA), `shots.py` (as cenas do roteiro), `film.py` (monta o quadro de cada instante).
-  - `tools/` `voice.py`, `sound.py`, `shot.py` (folha de contato), `render.py`, `medir.py`, `metricas.py`, `outliers.py`, `seo.py` (pesquisa de SEO pra postar), `plataformas.py` (volume de cada plataforma), `amostra_voz.py` (amostra da voz pro Chatterbox a partir de um link ou vídeo).
+  - `tools/` `voice.py`, `sound.py`, `shot.py` (folha de contato), `render.py`, `medir.py`, `metricas.py`, `outliers.py`, `seo.py` (pesquisa de SEO pra postar), `plataformas.py` (volume de cada plataforma), `amostra_voz.py` (amostra da voz pro Chatterbox a partir de um link ou vídeo), `limpa.py` (tira metadados), `confere_envio.py` (confere se é o master antes de postar), `elenco.py` (elenco fixo do canal).
 - `referencias/` formatos de vídeo, pesquisa de outliers, vozes por nicho, postagem com SEO, canal do YouTube, variação e semana em lote, monetização, métricas.
 - `aprendizados/` um arquivo por nicho com o que as métricas ensinaram, e `historico-<canal>.md` com uma linha por vídeo feito (título, gancho, capa, CTA, trilha, visual). **Leia os dois antes de escrever o roteiro** e não repita o que já saiu.
 - `atualizar.py`, `VERSAO`, `CHANGELOG.md`: a conferência de versão nova.
@@ -35,6 +35,7 @@ Pergunte, numa mensagem só:
 7. **Um vídeo ou a semana?** Se for a semana (ou vários), faça o calendário em lote (veja "Semana em lote").
 8. **Trilha**: feita em código pela skill (muda sozinha a cada vídeo) ou uma música que ela gerou numa IA de música (Suno, Udio, ElevenLabs Music...).
 9. **Mais canais**: se ela quer montar canais em outros idiomas com o mesmo tema (um canal por idioma). Só pergunte; não crie nada sem ela pedir.
+10. **Elenco fixo?** (só na primeira vez de cada canal) O canal tem personagens que voltam em todo vídeo? Se sim, crie o arquivo de elenco do canal (nome, aparência e cores, voz por motor, jeito de falar) **na pasta dela, fora da skill** (ex.: `~/canais/<canal>/elenco.json`) e aponte cada vídeo pra ele com `"elenco"` no `falas.json`. Nos próximos vídeos, leia o elenco e não pergunte de novo. Se não, siga como sempre: personagens novos a cada vídeo. Veja `referencias/elenco.md`.
 Mostre **roteiro e lista de cenas** e espere o ok antes de gerar voz e vídeo.
 
 ## Passo 0,5: analisar os vídeos já postados (obrigatório antes de cada vídeo)
@@ -86,14 +87,14 @@ Leia `referencias/vozes.md` e escolha o **perfil de voz do nicho** (tom, ritmo, 
 Edite `film/shots.py`: cada cena começa numa fala (âncora do `voz/timeline.json`), então tudo acompanha a voz.
 Estilo: um boneco base pra todo elenco (`rig.LOOKS`; olhos `pisca` pra piscadela, objetos `celular`, `conta`, `trofeu`, `caneca` em `prop`), **o rosto é a piada** (olhos enormes, estrela, espiral, suor), cenários chapados com contorno grosso, algo se mexendo a cada 1-3 s, entradas com pop (sem fade), câmera empurrando e tremendo nos impactos, interface de jogo (avisos, cartões de título; contador e cartões de DIA só no formato desafio).
 O balão do CTA do fim (`ui.chamada`) recebe `fim=self.TE` e some antes da emenda, e não aparece na volta da fita: o último quadro é igual à capa.
-Confira com `python tools/shot.py` (folha com a CAPA no 0 s + 15 quadros) e **olhe a folha** antes de renderizar. Varie cenário, cores e elenco (`rig.LOOKS`) de um vídeo pro outro.
+Confira com `python tools/shot.py` (folha com a CAPA no 0 s + 15 quadros) e **olhe a folha** antes de renderizar. Varie cenário, cores e elenco (`rig.LOOKS`) de um vídeo pro outro. **Com elenco fixo** (`"elenco"` no `falas.json`), os personagens do canal entram sozinhos no `rig.LOOKS` e nas vozes, com o mesmo nome em `"quem"`; não mude a aparência deles, e escreva as falas no jeito de falar de cada um. A história, as falas, os cenários e as cenas continuam mudando a cada vídeo.
 
 **Trilha**: diferente em todo vídeo. Sem música própria, o `sound.py` faz uma em código e sorteia tom, progressão e andamento pela semente (`"trilha": {"semente": N}`; sem isso, sai do título). Com música feita por IA, salve como `audio/musica.mp3` (ou `"trilha": {"arquivo": "...", "fonte": "Suno, data"}`) e anote a fonte. Nunca a mesma trilha em dois vídeos.
 
 ## Passo 5: som, render e conferência
 ```
 python tools/sound.py     # efeitos + trilha feitos em código, voz 15 dB acima, volume no padrão de cada plataforma
-python tools/render.py    # render/video_<plataforma>.mp4 (60 fps) + capa.png; --rapido pra conferir
+python tools/render.py    # render/video_<plataforma>.mp4 (master: 1080x1920, 60 fps) + capa.png; --rapido (15 fps) só pra conferir, nunca pra postar
 python tools/medir.py     # metas: duração, eventos, movimento, loop, zona segura, CTA, volume, metadados, voz
 ```
 Pros dois formatos: rode `render.py` e `medir.py` de novo com `TELA=horizontal` na frente (sai `video_<plataforma>_horizontal.mp4`, `capa_horizontal.png` e `thumb.jpg`).
@@ -121,6 +122,7 @@ Siga `referencias/postagem-seo.md`:
 - Acrescente a linha do vídeo em `aprendizados/historico-<canal>.md` (o próximo vídeo lê e não repete).
 - No YouTube, visibilidade **Pública** (nunca "Não listado": não entra no feed e não viraliza).
 - **Depois de postar**: entregue o primeiro comentário pronto (a pergunta do CTA, no idioma do canal, diferente a cada vídeo) e o checklist: comentar com a conta do canal, fixar o comentário, curtir o comentário, curtir o vídeo, pôr o vídeo na playlist do tema (a skill diz qual, ou entrega nome e descrição de uma nova se o tema não tiver) e responder os primeiros comentários (`referencias/postagem-seo.md`, seção 9).
+- **Sempre o arquivo master** (regra de monetização): suba o vídeo do `render/` como saiu, 1080x1920 em pé ou 1920x1080 deitado, a 60 quadros por segundo. Nunca suba versão comprimida, reduzida ou convertida pra caber em limite de envio de alguma ferramenta. Antes de postar, rode `python tools/confere_envio.py <arquivo>` (confere com ffprobe resolução, quadros e metadados) e só suba com "PODE POSTAR". Se a ferramenta de envio não aceitar o master, pare e diga: quem escolhe o arquivo é a pessoa.
 - **Não poste nada sozinho.** Quem posta é o dono do canal; se ele mandar a IA postar e ela tiver acesso, preencha todos os campos.
 
 ## Semana em lote (quando pedirem vários vídeos ou a semana)

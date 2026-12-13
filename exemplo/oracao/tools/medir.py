@@ -133,6 +133,13 @@ def main():
         if abs(L - alvo) > 1.0:
             ruins.append(f"{pl} {L:.1f} longe do alvo {alvo:.0f}")
     ok(not ruins, "volume por plataforma", "; ".join(vols + ruins) + " LUFS")
+    ruins_m = []
+    for pl in plataformas.lista(falas):
+        arq = plataformas.arquivo_video(RAIZ, pl)
+        if os.path.exists(arq):
+            ruins_m += [f"{os.path.basename(arq)}: {p}" for p in plataformas.confere_master(arq)]
+    ok(not ruins_m, "qualidade master", "; ".join(ruins_m) + " (renderize de novo sem --rapido)" if ruins_m
+       else "1080x1920/1920x1080 a 60 quadros por segundo, H.264")
     sujos = []
     arqs = [plataformas.arquivo_video(RAIZ, pl) for pl in plataformas.lista(falas)]
     arqs += [os.path.join(RAIZ, "render", n) for n in ("video.mp4", "capa.png", "capa_horizontal.png", "thumb.jpg")]

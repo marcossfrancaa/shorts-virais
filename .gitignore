@@ -9,6 +9,9 @@ amostras/
 client_secret*.json
 token*.json
 credenciais/
+# elenco do canal: fica na pasta da pessoa, nunca no repositório
+elenco/
+elenco*.json
 # gerados a cada vídeo
 **/voz/
 **/audio/
