@@ -5,8 +5,10 @@ o rosto é a piada. Aqui o boneco é um cartoon de cabeça grande (serve pra qua
 nicho); troque LOOKS pra criar o seu elenco.
 
 Pose (dict): x, y (pés no mundo), s (escala), flip (1/-1), rot, sq (estica e volta),
-quem, olhos, sobr, boca, fala (bool), maos, pernas, fase (andar), prop, suor,
+quem, olhos, sobr, boca, fala (bool), abre (0-1, modo diálogo), maos, pernas, fase (andar), prop, suor,
 corado, lagrima, aureola, sombra, t (tempo, pra piscar).
+olhos: normal, brilho, fechado, feliz, enorme, estrela, espiral, pisca (piscadela, um olho
+fechado; pisca_lado 1 ou -1). prop: celular, conta, trofeu, caneca.
 """
 import math
 
@@ -164,11 +166,14 @@ def _cabelo(tl, T, lk):
 def _rosto(tl, T, p, s):
     t = p.get("t", 0.0)
     olhos = p.get("olhos", "normal")
-    sem_piscar = p.get("sem_piscar") or olhos in ("fechado", "feliz", "estrela", "espiral", "enorme")
+    sem_piscar = p.get("sem_piscar") or olhos in ("fechado", "feliz", "estrela", "espiral", "enorme", "pisca")
     semente = p.get("semente", 1)
     piscando = (not sem_piscar) and ((t * 0.66 + hsh(semente) * 3) % 1.0) < 0.07
+    olhos_base = olhos
     for lado in (-1, 1):
         cx, cy = T([(lado * 48, -428)])[0]
+        # "pisca": uma piscadela, um olho fechado (o do lado "pisca_lado", 1 = direita) e o outro aberto
+        olhos = ("fechado" if lado == p.get("pisca_lado", 1) else "normal") if olhos_base == "pisca" else olhos_base
         if piscando or olhos == "fechado":
             pts = T([(lado * 48 + dx, -424 + 8 * math.sin(math.pi * (dx + 18) / 36)) for dx in range(-18, 19, 4)])
             tl.linha(pts, 7 * s, OUT)
@@ -197,7 +202,11 @@ def _rosto(tl, T, p, s):
             pts = T([(lado * 30, -462 + a[0] - (16 if sob == "alta" else 0)), (lado * 66, -462 + a[1] - (16 if sob == "alta" else 0))])
             tl.linha(pts, 8 * s, OUT)
     boca = p.get("boca", "sorriso")
-    if p.get("fala") and int(t * 9) % 2 == 0:
+    abre = p.get("abre")                     # modo diálogo: 0 a 1, do volume da voz (fala.py)
+    if abre is not None:
+        if abre > 0.22:
+            boca = "aberta"
+    elif p.get("fala") and int(t * 9) % 2 == 0:
         boca = "aberta"
     mx, my = 0, -372
     if boca == "sorriso":
@@ -213,6 +222,8 @@ def _rosto(tl, T, p, s):
         tl.forma(ell_pts(x, y, 12 * s, 15 * s), OUT, None, 0)
     else:  # aberta / grito / riso
         g = {"grito": (40, 34), "riso": (34, 24)}.get(boca, (26, 20))
+        if abre is not None and boca == "aberta":
+            g = (g[0] * (0.7 + 0.35 * abre), g[1] * (0.3 + 1.0 * abre))
         pts = T([(mx - g[0], my - 4)] + [(mx + g[0] * math.cos(a), my - 4 + g[1] * math.sin(a))
                                           for a in [i * math.pi / 12 for i in range(13)]])
         tl.forma(pts, OUT, None, 0)
@@ -245,6 +256,14 @@ def _prop(tl, prop, mao, s, rot, t):
     elif prop == "conta":
         pts = gira(rr_pts(-50, -70, 100, 120, 8), 0, 0, rot + 0.1, s, s, x, y - 30 * s)
         tl.forma(pts, (255, 255, 255), (225, 225, 235), 6)
+    elif prop == "caneca":                    # caneca de café com vapor subindo
+        cor = (229, 57, 70)
+        tl.forma(gira(rr_pts(-30, -78, 60, 72, 10), 0, 0, rot, s, s, x, y), cor, (190, 40, 52), 6)
+        tl.linha(gira([(30, -64), (50, -62), (54, -44), (48, -26), (30, -22)], 0, 0, rot, s, s, x, y), 9 * s, OUT)
+        for i in (-1, 1):
+            k = (t * 0.9 + (0.5 if i > 0 else 0)) % 1
+            tl.linha(gira([(i * 10 + 6 * math.sin((k + j * 0.15) * 9), -88 - j * 12 - k * 30) for j in range(5)],
+                          0, 0, rot, s, s, x, y), 5 * s, (255, 255, 255, int(200 * (1 - k))))
     elif prop == "trofeu":
         tl.forma(gira([(-46, -110), (46, -110), (30, -40), (8, -26), (8, 0), (30, 6), (30, 18), (-30, 18), (-30, 6),
                        (-8, 0), (-8, -26), (-30, -40)], 0, 0, rot, s, s, x, y - 10 * s), (255, 210, 63), (233, 170, 20), 6)

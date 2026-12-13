@@ -8,6 +8,7 @@ import json
 import math
 import os
 
+import fala
 import ui
 from core import Tela, clamp, ease
 from shots import Roteiro
@@ -19,13 +20,18 @@ REBOBINA = 0.55
 class Filme:
     def __init__(self, timeline=None):
         tl_json = json.load(open(timeline or os.path.join(RAIZ, "voz", "timeline.json"), encoding="utf-8"))
+        falas = os.path.join(RAIZ, "falas.json")
+        cfg = json.load(open(falas, encoding="utf-8")) if os.path.exists(falas) else {}
+        # "modo": "narrado" (padrão) ou "dialogo" (os personagens conversam; boca no volume
+        # da voz e legenda na cor de cada um). Veja fala.py.
+        self.modo = cfg.get("modo", "narrado")
         self.r = Roteiro(tl_json)
-        self.blocos = ui.blocos(tl_json)
+        self.r.voz = fala.Voz(tl_json, self.modo, os.path.join(RAIZ, "voz", "voice.wav"))
+        cores = ui.cores_dialogo(cfg) if self.modo == "dialogo" else None
+        self.blocos = ui.blocos(tl_json, cores)
         self.TE = self.r.TE
         self.DUR = self.TE + REBOBINA
         # texto da capa (primeiro quadro): "capa" no falas.json; sem isso, o título do vídeo
-        falas = os.path.join(RAIZ, "falas.json")
-        cfg = json.load(open(falas, encoding="utf-8")) if os.path.exists(falas) else {}
         self.capa = cfg.get("capa") or cfg.get("titulo", "")
 
     def tremida(self, t):
@@ -50,6 +56,7 @@ class Filme:
             k = clamp((t - self.TE) / (REBOBINA - 0.05))
             rebob = k
             t = self.TE * (1 - ease.inOut(k))
+        self.r.rebobinando = rebob is not None     # o roteiro esconde o balão do CTA na volta
         tl = Tela()
         t0, t1, mundo, camera = self.cena(t)
         d = t - t0

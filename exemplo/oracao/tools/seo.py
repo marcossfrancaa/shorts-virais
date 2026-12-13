@@ -48,17 +48,45 @@ def _json(url):
         return json.loads(r.read().decode(r.headers.get_content_charset() or "utf-8", "replace"))
 
 
+PAIS_DO_IDIOMA = {"pt": "BR", "en": "US", "es": "MX", "fr": "FR", "it": "IT", "de": "DE", "hi": "IN", "ja": "JP"}
+
+
+def padrao_do_projeto():
+    """Idioma e país do canal: o do roteiro (falas.json ou react.json da pasta onde rodou).
+    Canal em inglês pesquisa em inglês nos EUA, não no Brasil em português."""
+    for nome in ("falas.json", "react.json"):
+        arq = os.path.join(os.getcwd(), nome)
+        if os.path.exists(arq):
+            try:
+                cfg = json.load(open(arq, encoding="utf-8"))
+            except ValueError:
+                continue
+            lg = (cfg.get("lingua") or cfg.get("idioma") or "").split("-")[0].split("_")[0].lower()
+            if lg:
+                return lg, (cfg.get("pais") or PAIS_DO_IDIOMA.get(lg, "US")).upper()
+    return None, None
+
+
 def sugestoes(termo, idioma, pais):
-    """Autocompletar do YouTube: o termo sozinho e o termo + cada letra."""
-    vistos = []
-    for extra in [""] + [f" {c}" for c in string.ascii_lowercase if c not in "kwxyz"]:
+    """Autocompletar do YouTube: o termo sozinho e o termo + cada letra.
+    Se a busca for bloqueada ou não responder, AVISA (não devolve lista vazia calada)."""
+    vistos, falhas, erro = [], 0, None
+    extras = [""] + [f" {c}" for c in string.ascii_lowercase if c not in "kwxyz"]
+    for extra in extras:
         q = urllib.parse.urlencode({"client": "firefox", "ds": "yt", "hl": idioma, "gl": pais, "q": termo + extra})
         try:
             for s in _json(f"{SUGERE}?{q}")[1]:
                 if s not in vistos:
                     vistos.append(s)
-        except Exception:
-            continue
+        except Exception as e:
+            falhas += 1
+            erro = e
+    if falhas:
+        print(f"AVISO: {falhas} de {len(extras)} buscas do autocompletar falharam ({erro}). "
+              + ("A busca foi bloqueada daqui: pesquise as palavras-chave na web ou abrindo a busca do YouTube."
+                 if falhas == len(extras) else "A lista pode estar incompleta."))
+    elif not vistos:
+        print("AVISO: o autocompletar não sugeriu nada pra esse termo. Tente um termo mais curto ou pesquise na web.")
     return vistos
 
 
@@ -96,10 +124,15 @@ def tags_virais(termo, idioma, pais, dias):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("termo")
-    ap.add_argument("--pais", default="BR")
-    ap.add_argument("--idioma", default="pt")
+    ap.add_argument("--pais", default=None, help="sem isso: o do roteiro (en = US, pt = BR...)")
+    ap.add_argument("--idioma", default=None, help="sem isso: a \"lingua\" do falas.json (ou \"idioma\" do react.json)")
     ap.add_argument("--dias", type=int, default=60)
     a = ap.parse_args()
+    lg, pais = padrao_do_projeto()
+    a.idioma = a.idioma or lg or "pt"
+    a.pais = (a.pais or pais or PAIS_DO_IDIOMA.get(a.idioma, "US")).upper()
+    print(f"Pesquisando em {a.idioma}, país {a.pais}"
+          + ("" if lg else " (não achei o idioma do roteiro aqui: passe --idioma e --pais se o canal for de outro)"))
     carregar_env()
     linhas = [f"# SEO: {a.termo} ({a.pais}, {a.idioma})", ""]
     sug = sugestoes(a.termo, a.idioma, a.pais)

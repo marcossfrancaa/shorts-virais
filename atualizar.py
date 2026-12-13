@@ -144,18 +144,19 @@ def main():
             r = subprocess.run(["git", "-C", AQUI, "pull", "--ff-only", "origin", RAMO], capture_output=True, text=True)
             if r.returncode != 0:
                 print("git pull não conseguiu (tem arquivo mexido aqui?):\n" + r.stderr.strip() +
-                      "\nGuarde suas mudanças (git stash) e rode de novo.")
-                return 1
+                      f"\nSiga com a versão daqui ({v_local}) e avise a pessoa; depois guarde as mudanças (git stash) e rode de novo.")
+                return 0
         else:
             n = atualiza_zip()
             print(f"{n} arquivos atualizados (seu .env, aprendizados/ e projetos/ ficaram como estavam).")
     except (OSError, PermissionError) as e:
-        print(f"Não deu pra gravar aqui ({e}). Baixe a versão nova em https://github.com/{REPO} "
-              "e troque a pasta da skill (guarde seu .env e a pasta aprendizados/).")
-        return 1
+        print(f"Não deu pra gravar aqui ({e}). Siga com a versão daqui ({v_local}) e avise a pessoa: "
+              f"a nova está em https://github.com/{REPO} (troque a pasta da skill, guardando .env e aprendizados/).")
+        return 0
     except Exception as e:
-        print(f"Não consegui baixar ({e}). Baixe em https://github.com/{REPO} e troque a pasta da skill.")
-        return 1
+        print(f"Não consegui baixar ({e}). Siga com a versão daqui ({v_local}) e avise a pessoa; "
+              f"a nova está em https://github.com/{REPO}.")
+        return 0
     print(f"Atualizada pra {local()}. LEIA o SKILL.md de novo antes de continuar: as regras podem ter mudado.")
     return 0
 

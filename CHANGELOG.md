@@ -2,6 +2,21 @@
 
 A versão é a data (ano.mês.dia). Antes de cada vídeo, rode `python atualizar.py`: ele compara com o GitHub e mostra o que mudou aqui.
 
+## 2026.12.13.8
+
+- **Modo diálogo** (novo, opcional): `"modo": "dialogo"` no falas.json faz os personagens conversarem, cada um com a sua voz. A boca de quem fala abre e fecha no volume da própria voz (fecha nas pausas), a legenda sai na cor de cada personagem e o nome dele aparece pequeno em cima. `"narrado"` continua sendo o padrão e não mudou nada. A skill pergunta qual dos dois no Passo 0.
+- Voz em inglês: a Kokoro tinha o idioma fixo em português e lia inglês com sotaque. Agora segue a `"lingua"` do roteiro e avisa se a voz escolhida for de outro idioma.
+- Busca de palavras-chave (`seo.py`): pesquisa no idioma e no país do roteiro (canal em inglês = inglês nos EUA), não mais sempre Brasil/português. Se a busca for bloqueada, avisa em vez de voltar vazia calada.
+- Fim do vídeo: o balão do comentário some antes da emenda e não volta na rebobinada; o último quadro é igual à capa, e o texto da capa reaparece no fim.
+- Capa: número fica com a palavra dele ("SALMO 23" / "DA SUA MANHÃ", nunca "SALMO" / "23 DA SUA").
+- Personagens: olhos `pisca` (piscadela, um olho fechado) e a `caneca` (com vapor) como objeto na mão.
+- Nada trava: sem acesso ao Studio e sem prints (ou num teste), a análise de 48 h é pulada com um aviso de uma linha, sem parar pra perguntar; se a atualização falhar ou não tiver internet, avisa e segue com a versão daqui.
+- Legenda: as palavras não grudam mais ("Threeguys"). O contorno das letras comia o espaço entre elas; agora o espaço conta o contorno e o pulo da palavra.
+- Capa (primeiro quadro): texto bem maior e quebrado por grupo de sentido ("3 GUYS" / "1 LOCKED DOOR"), nunca com número, artigo ou preposição sozinho no fim da linha; cada linha no maior tamanho que cabe.
+- Loop: o vídeo vai sempre até o fim da volta pro começo. Antes, se o áudio fosse mais curto (mix.wav velho), o fim era cortado e o vídeo não emendava; agora completa com silêncio e avisa pra rodar o sound.py de novo.
+- Depois de postar: pôr o vídeo na playlist do tema (no YouTube não é automático); a skill diz qual ou entrega nome e descrição de uma nova.
+- Postagem: título = gancho + o termo que as pessoas buscam; hashtags específicas do formato (nada de #shorts, #funny, #viral); tags só do que está no vídeo, com o tema em palavras de busca; responder sempre a pergunta de conteúdo alterado/IA (cartoon = Não; voz clonada de pessoa real ou cena realista = Sim).
+
 ## 2026.12.13.7
 
 - Canal do YouTube: arte do canal (foto, capa, marca d'água) no mesmo estilo dos vídeos; descrição, palavras-chave e tags falando do estilo real (tag que não bate conta como spam).

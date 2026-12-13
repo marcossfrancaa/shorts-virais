@@ -14,6 +14,7 @@ Faça isto **a cada vídeo**, antes de entregar. Nada de título, tag ou hashtag
 - Promete só o que o vídeo entrega. Nada de clickbait mentiroso, milagre ou dinheiro garantido.
 - Varie o molde: pergunta, frase direta, número, "você"... Nunca o mesmo molde dois vídeos seguidos.
 - YouTube: título com SEO. TikTok/Instagram: a primeira linha da legenda faz o papel do título (eles também são busca).
+- Gancho curto **+ o termo que as pessoas buscam pra esse formato**, no mesmo título. Ex.: "3 Guys. 1 Locked Door. 🚪 Funny Animated Story", "Ore isso antes de dormir 🙏 Oração da noite". Só o gancho não é achado na busca; só o termo não dá vontade de clicar.
 
 ## 3. Descrição (YouTube)
 - **1ª linha** (é o que aparece antes do "mais"): palavra-chave principal + gancho, numa frase natural.
@@ -22,12 +23,14 @@ Faça isto **a cada vídeo**, antes de entregar. Nada de título, tag ou hashtag
 - Hashtags no fim (o YouTube mostra as 3 primeiras acima do título): **1 ou 2 fixas do nicho** (sempre as mesmas no canal) **+ 1 que muda a cada vídeo**.
 
 ## 4. Tags (campo do YouTube, até 500 caracteres)
-- 10 a 15: a palavra-chave exata, as variações do autocompletar, as tags dos vídeos que bombam **que combinam com o vídeo**, o tema em inglês se o público for de fora, e o nome do canal.
+- 10 a 15: a palavra-chave exata, as variações do autocompletar, **o tema deste vídeo em palavras de busca** (ex.: "push or pull door", "oração antes de dormir"), as tags dos vídeos que bombam **que combinam com o vídeo**, o tema em inglês se o público for de fora, e o nome do canal.
+- Antes de entregar, confira tag por tag: tire qualquer uma que não esteja no vídeo (inclusive as que vieram do modelo dos padrões de envio).
 - Nada de tag que não tem a ver com o vídeo nem com o estilo dele (ex.: "stick figure" num vídeo de desenho cartoon): o YouTube trata como spam (metadados enganosos).
 - O próprio YouTube diz que as tags pesam pouco. O que ranqueia é título, descrição, a capa e quanta gente assiste até o fim. Faça as tags, mas capriche no resto.
 
 ## 5. Hashtags (todas as plataformas)
-- **YouTube**: 1 ou 2 fixas do nicho + 1 que muda a cada vídeo (seção 3).
+- **Específicas do formato e do tema, nunca genéricas**: #shorts, #funny, #viral, #fyp não dizem nada pro algoritmo. Ex. de desenho: #animation #funnyanimation #animatedstory #plottwist #storytime. Ex. de oração: #oracao #oracaodanoite #salmo91 #fe.
+- **YouTube**: 1 ou 2 fixas do nicho/formato + 1 que muda a cada vídeo (seção 3).
 - **TikTok, Instagram, Facebook, Kwai**: **no máximo 5**, pesquisadas: 1 ampla do nicho + 3 ou 4 específicas do vídeo. Troque a cada vídeo.
 - Vão no mesmo bloco do título/legenda.
 
@@ -39,7 +42,7 @@ Faça isto **a cada vídeo**, antes de entregar. Nada de título, tag ou hashtag
 ## 7. Na hora de subir (YouTube)
 - Público: **"Não, não é conteúdo para crianças"** quando não for (conteúdo infantil perde anúncio personalizado e comentários).
 - Idioma do vídeo e do título, categoria do nicho, playlist do tema.
-- "Conteúdo alterado ou sintético": marque **sim** quando a IA cria algo que parece real (pessoa, lugar ou fato realista). Animação cartoon não precisa. Veja `referencias/monetizacao.md`.
+- "Conteúdo alterado ou sintético" (a pergunta de uso de IA): **responda sempre, nunca deixe em branco.** **Não** pra desenho/cartoon. **Sim** se a voz for clonada de uma pessoa real, ou se a IA cria algo que parece real (pessoa, lugar ou fato realista). Veja `referencias/monetizacao.md`.
 - Visibilidade: **Pública**. Nunca "Não listado" nem "Privado": vídeo não listado não entra no feed nem na busca e não tem como viralizar. Se for agendar, ele fica público na hora marcada.
 - Mesmo horário dos outros vídeos do canal. Depois de postar, faça a seção 9.
 
@@ -61,6 +64,7 @@ A skill entrega o **texto do primeiro comentário** pronto pra copiar e este che
 2. **Fixar** esse comentário (YouTube: ⋮ > Fixar; TikTok: segure o comentário > Fixar).
 3. **Curtir** o comentário (no YouTube, dê o coração de criador também).
 4. **Curtir o vídeo** que acabou de postar.
-5. Na primeira hora, responda e curta os primeiros comentários de quem assistiu.
+5. **Pôr o vídeo na playlist do tema** (no YouTube isso não é automático): Studio > Conteúdo > o vídeo > Playlists, ou na hora de subir. A skill diz qual playlist; se o tema ainda não tiver uma, entrega o nome e a descrição de uma nova (palavra-chave do tema no nome, 2 frases com SEO na descrição), pra criar e já pôr o vídeo.
+6. Na primeira hora, responda e curta os primeiros comentários de quem assistiu.
 
-Anote no histórico do canal a pergunta usada, pra o próximo vídeo usar outra.
+Anote no histórico do canal a pergunta usada e a playlist, pra o próximo vídeo usar outra pergunta e a mesma playlist do tema.

@@ -1,6 +1,8 @@
 {
  "titulo": "E se você orasse antes de pegar o celular?",
  "capa": "Ore antes do celular",
+ "modo": "narrado",
+ "lingua": "pt",
   "tela": "vertical",
  "plataformas": [
   "tiktok",

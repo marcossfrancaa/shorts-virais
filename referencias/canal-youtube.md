@@ -34,7 +34,7 @@ Imagens de foto, banner e marca d'água: **o mesmo estilo de arte dos vídeos** 
 
 ## 5. Rotina que faz crescer
 - Mesmo horário e mesma frequência (melhor 1 por dia bem feito que 5 iguais).
-- Depois de cada vídeo: comente a pergunta do CTA, fixe, curta o comentário e curta o vídeo; responda os primeiros comentários (`referencias/postagem-seo.md`, seção 9).
+- Depois de cada vídeo: comente a pergunta do CTA, fixe, curta o comentário e curta o vídeo, ponha o vídeo na playlist do tema (não é automático); responda os primeiros comentários (`referencias/postagem-seo.md`, seção 9).
 - A cada 48 h, leia as métricas (`referencias/metricas.md`) e ajuste o próximo.
 - Repostar o mesmo vídeo no TikTok, Instagram e Facebook, cada um com o arquivo de volume da plataforma.
 

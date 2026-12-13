@@ -12,14 +12,38 @@ from core import FORMATO, OUT, clamp, ease, hexa, hsh, key, lerp, mix, pop_in, r
 # deitado fica embaixo, no centro, maior e mais larga. Nunca passa da largura máxima: se passar, diminui.
 if FORMATO == "horizontal":
     LEG_Y, LEG_X, LEG_MAX, LEG_TAM = 1490, 540, 1900, 132
+    CAPA_X, CAPA_Y, CAPA_MAX, CAPA_TAM = 540, 600, 1900, 200
 else:
     LEG_Y, LEG_X, LEG_MAX, LEG_TAM = 1300, 500, 820, 108
+    CAPA_X, CAPA_Y, CAPA_MAX, CAPA_TAM = 500, 560, 820, 172
+LEG_LW = 12          # contorno da legenda
 AMARELO, VERDE, VERMELHO, ROXO = (255, 210, 63), (93, 255, 143), (255, 81, 101), (162, 107, 224)
 
 
 # ------------------------------------------------------------------ legendas
-def blocos(tl_json):
-    """Quebra as falas em pedaços de 1 a 3 palavras (até ~14 letras)."""
+# modo diálogo: cor da legenda de cada personagem (vozes.<quem>.cor no falas.json; sem cor,
+# o narrador fica branco e os outros pegam desta paleta, na ordem em que aparecem em "vozes")
+PALETA_DIALOGO = ["#5BC8FF", "#FF8FB1", "#8CFF7A", "#FFB547", "#C69CFF"]
+
+
+def cores_dialogo(cfg):
+    out, i = {}, 0
+    for quem, v in (cfg.get("vozes") or {}).items():
+        v = v or {}
+        cor = v.get("cor")
+        if not cor:
+            if quem == "narr":
+                cor = "#FFFFFF"
+            else:
+                cor = PALETA_DIALOGO[i % len(PALETA_DIALOGO)]
+                i += 1
+        out[quem] = (cor, v.get("nome"))
+    return out
+
+
+def blocos(tl_json, cores=None):
+    """Quebra as falas em pedaços de 1 a 3 palavras (até ~14 letras).
+    Com cores (modo diálogo), cada pedaço leva a cor e o nome de quem fala."""
     out = []
     linhas = tl_json["lines"]
     for li, L in enumerate(linhas):
@@ -36,7 +60,10 @@ def blocos(tl_json):
             pedacos.append(cur)
         for i, pc in enumerate(pedacos):
             fim = pedacos[i + 1][0]["s"] if i + 1 < len(pedacos) else min(L["end"] + 0.35, prox - 0.03)
-            out.append({"words": pc, "s": pc[0]["s"], "e": fim, "cores": L.get("cores", {})})
+            b = {"words": pc, "s": pc[0]["s"], "e": fim, "cores": L.get("cores", {})}
+            if cores is not None:
+                b["quem"] = cores.get(L["quem"], ("#FFFFFF", None))
+            out.append(b)
     return out
 
 
@@ -54,18 +81,34 @@ def legendas(tl, t, blocos_):
     pal = [p for p in pal if p]
     if not pal:
         return
-    larg = [tl.largura(p, tam) for p in pal]
-    gap = 26
-    total = sum(larg) + gap * (len(pal) - 1)
-    if total > LEG_MAX:
-        tam *= LEG_MAX / total
-        larg = [tl.largura(p, tam) for p in pal]
-        total = sum(larg) + gap * (len(pal) - 1)
+    # o contorno engorda cada palavra pros dois lados: o espaço entre elas conta o contorno
+    # e o pulo (squash) aumenta a linha toda junto, então as palavras nunca se encostam
+    def mede(tam):
+        larg = [tl.largura(p, tam) + 2 * LEG_LW for p in pal]
+        gap = tl.largura(" ", tam) * 1.15
+        return larg, gap, sum(larg) + gap * (len(pal) - 1)
+    larg, gap, total = mede(tam)
+    if total * 1.08 > LEG_MAX:                 # 1.08 = o maior pulo do squash
+        tam *= LEG_MAX / (total * 1.08)
+        larg, gap, total = mede(tam)
+    esc = max(0.01, k)
     x = LEG_X - total / 2
+    base = None
+    if b.get("quem"):                          # modo diálogo: a legenda toda na cor de quem fala
+        base = hexa(b["quem"][0])
+        nome = b["quem"][1]
+        if nome:                               # e o nome em cima, pequeno, na mesma cor
+            tl.texto(nome.upper(), LEG_X, LEG_Y - tam * 0.95, tam * 0.46, base, lw=8, sombra=6)
     for p, w in zip(pal, larg):
         cor = b["cores"].get(p.upper())
-        cor = hexa(cor) if cor else ((255, 255, 255) if not p.isupper() or len(p) < 2 else AMARELO)
-        tl.texto(p, x + w / 2, LEG_Y, tam, cor, lw=12, sombra=8, escala=max(0.01, k))
+        if cor:
+            cor = hexa(cor)
+        elif base is not None:
+            cor = base
+        else:
+            cor = (255, 255, 255) if not p.isupper() or len(p) < 2 else AMARELO
+        cx = LEG_X + (x + w / 2 - LEG_X) * esc
+        tl.texto(p, cx, LEG_Y, tam, cor, lw=LEG_LW, sombra=8, escala=esc)
         x += w + gap
 
 
@@ -73,18 +116,60 @@ def legendas(tl, t, blocos_):
 CAPA_FIM = 1.6     # a capa fica inteira até aqui e some em 0,3 s
 
 
-def _quebra(tl, txt, tam, larg_max):
-    """Até 2 linhas, cada uma cabendo na largura."""
-    pal = txt.split()
-    if tl.largura(txt, tam) <= larg_max or len(pal) < 2:
-        return [txt]
+# palavras que nunca ficam sozinhas no fim da linha (puxam a próxima): artigos,
+# preposições, conjunções e números ("3 GUYS. 1 / LOCKED DOOR" fica "3 GUYS / 1 LOCKED DOOR")
+GRUDA = set("""a o as os um uma uns umas e ou de do da dos das no na nos nas em ao à com por pra pro sem que se
+sua seu suas seus minha meu minhas meus nossa nosso tua teu
+the a an and or of to in on at for with by from my your his her our their is no not
+el la los las un una y del al en con para por mi tu su le les des du et pour avec""".split())
+
+
+def _gruda(w):
+    p = w.lower().strip(".,!?:;\"'")
+    return p in GRUDA or p.isdigit() or (len(p) == 1 and p.isalpha())
+
+
+def quebra(pal, mede, larg_max, max_linhas=3):
+    """Quebra em até 3 linhas por GRUPO DE SENTIDO. Cada jeito de quebrar ganha pontos
+    contra: deixar número, artigo ou preposição no fim da linha (proibido), cortar no meio
+    de um grupo quando a frase tem pontuação ("3 GUYS. 1 LOCKED DOOR." -> grupos "3 GUYS" e
+    "1 LOCKED DOOR"), precisar diminuir a letra pra caber, linha a mais e linhas desiguais.
+    Fica o que tiver menos pontos. Quem chama diminui a letra se a linha mais larga não couber."""
+    from itertools import combinations
+    n = len(pal)
+    tem_pont = any(w[-1] in ".,!?:;" for w in pal[:-1])
     melhor = None
-    for i in range(1, len(pal)):
-        a, b = " ".join(pal[:i]), " ".join(pal[i:])
-        m = max(tl.largura(a, tam), tl.largura(b, tam))
-        if melhor is None or m < melhor[0]:
-            melhor = (m, [a, b])
+    for nl in range(1, min(max_linhas, n) + 1):
+        for cortes in combinations(range(1, n), nl - 1):
+            lim = (0,) + cortes + (n,)
+            linhas = [pal[lim[i]:lim[i + 1]] for i in range(nl)]
+            ws = [mede(" ".join(li)) for li in linhas]
+            pena = 0.0
+            for i, li in enumerate(linhas[:-1]):
+                fecha_num = (li[-1].strip(".,!?:;").isdigit() and len(li) > 1
+                             and li[-2][-1] not in ".,!?:;" and not _gruda(li[-2]))  # "SALMO 23" fecha o grupo
+                if _gruda(li[-1]) and not fecha_num:
+                    pena += 1000
+                elif fecha_num and not _gruda(linhas[i + 1][0]):
+                    pena += 400                      # "ORE 3 / VEZES": talvez o número fosse da palavra seguinte
+                if tem_pont and li[-1][-1] not in ".,!?:;":
+                    pena += 500                      # cortou um grupo no meio
+            for a, b in zip(linhas, linhas[1:]):
+                if b[0].strip(".,!?:;").isdigit() and a[-1][-1] not in ".,!?:;":
+                    pena += 800                      # número fica com a palavra de antes ("SALMO 23")
+            pena += sum(500 for li in linhas for w in li[:-1] if w[-1] in ".!?:;")  # 2 grupos na mesma linha
+            encolhe = max(ws) / larg_max
+            pena += max(0.0, encolhe - 1) * 500      # 10% menor = 50 pontos
+            pena += (nl - 1) * 40
+            pena += sum(300 for li in linhas if nl > 1 and len(li) == 1 and len(li[0].strip(".,!?:;")) <= 5)  # "DIA" sozinho
+            pena += (max(ws) - min(ws)) / larg_max * 60
+            if melhor is None or pena < melhor[0]:
+                melhor = (pena, [" ".join(li) for li in linhas])
     return melhor[1]
+
+
+def _quebra(tl, txt, tam, larg_max):
+    return quebra(txt.split(), lambda s: tl.largura(s, tam) + 48, larg_max)
 
 
 def capa(tl, t, texto):
@@ -93,14 +178,15 @@ def capa(tl, t, texto):
     if not texto or t >= CAPA_FIM + 0.3:
         return
     k = 1 - ease.inQ(clamp((t - CAPA_FIM) / 0.3))
-    tam, larg = 124, 820
-    linhas = _quebra(tl, texto.upper(), tam, larg)
-    maior = max(tl.largura(li, tam) for li in linhas)
-    if maior > larg:
-        tam *= larg / maior
-    y0 = 500 - (len(linhas) - 1) * tam * 0.55
-    for i, li in enumerate(linhas):
-        tl.texto(li, 500, y0 + i * tam * 1.1, tam, AMARELO if i == len(linhas) - 1 else (255, 255, 255),
+    linhas = [li.rstrip(".") or li for li in _quebra(tl, texto.upper(), CAPA_TAM, CAPA_MAX)]
+    # cada linha no maior tamanho que cabe (até 15% acima do padrão): linha curta fica enorme
+    tams = [min(CAPA_TAM * 1.15, CAPA_TAM * CAPA_MAX / (tl.largura(li, CAPA_TAM) + 48)) for li in linhas]
+    alt = sum(tm * 1.08 for tm in tams)
+    y = CAPA_Y - alt / 2 + tams[0] * 0.54
+    for i, (li, tm) in enumerate(zip(linhas, tams)):
+        if i:
+            y += (tams[i - 1] + tm) * 0.54
+        tl.texto(li, CAPA_X, y, tm, AMARELO if i == len(linhas) - 1 else (255, 255, 255),
                  lw=14, sombra=10, escala=max(0.01, k))
 
 
@@ -218,9 +304,12 @@ def brilho_estrela(tl, x, y, s, t0, t):
     tl.forma(star_pts(x, y, 60 * s * k, 12 * s * k, 4, 0), (255, 255, 255), None, 0)
 
 
-def chamada(tl, t, t0, palavra="AMÉM", cor=AMARELO):
-    """Balão de comentário com UMA palavra (o CTA do final)."""
+def chamada(tl, t, t0, palavra="AMÉM", cor=AMARELO, fim=None):
+    """Balão de comentário com UMA palavra (o CTA do final). Com fim, ele encolhe e some
+    antes desse instante (passe o fim da fita, TE): o balão nunca fica em cima da emenda do loop."""
     k = pop_in(t, t0, 0.35)
+    if fim is not None:
+        k *= 1 - ease.inQ(clamp((t - (fim - 0.45)) / 0.3))
     if k <= 0:
         return
     cx, cy = 500, 600

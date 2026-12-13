@@ -88,6 +88,9 @@ class Roteiro:
         p = dict(t=t, s=1.0, olhos="normal", boca="sorriso", maos="baixo")
         p.update(kw)
         p["fala"] = self.falando(p.get("quem", "voce"), t)
+        voz = getattr(self, "voz", None)               # o film.py liga (fala.Voz)
+        if voz is not None and voz.modo == "dialogo" and "abre" not in kw:
+            p["abre"] = voz.abre(p.get("quem", "voce"), t)
         return p
 
     # ---------------------------------------------------------- HUD (contador)
@@ -266,5 +269,6 @@ class Roteiro:
         ui.aviso(tl, t, self.A(6) + 0.35, 1.2, "CHEFE BRAVO", ui.VERMELHO, "!")
         ui.confete(tl, t, self.A(14) + 2 * (self.E(14) - self.A(14)) / 3)
         ui.confete(tl, t, self.A(15), n=70, cy=600)
-        if t >= self.A(19) + 0.2:
-            ui.chamada(tl, t, self.A(19) + 0.2, "AMÉM")
+        # o balão do CTA some antes da emenda e não volta na rebobinada (o loop fecha limpo na capa)
+        if t >= self.A(19) + 0.2 and not getattr(self, "rebobinando", False):
+            ui.chamada(tl, t, self.A(19) + 0.2, "AMÉM", fim=self.TE)

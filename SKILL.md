@@ -12,7 +12,7 @@ Serve pra **qualquer nicho que a pessoa pedir**. Tudo é desenhado em código, q
 ## Antes de tudo: a skill está na versão nova?
 Ela é atualizada sempre. **Antes de cada vídeo**, na pasta da skill, rode `python atualizar.py`.
 - "TEM VERSÃO NOVA": rode `python atualizar.py --atualiza`, conte à pessoa em uma linha o que mudou (sai na tela, do `CHANGELOG.md`) e **leia este SKILL.md de novo**, porque as regras podem ter mudado. Pastas de vídeo copiadas antes da atualização ficam com o código antigo: pra vídeo novo, copie de novo de `exemplo/`.
-- Sem internet ou sem acesso: siga com a versão que tem e avise.
+- Sem internet ou sem acesso (ou se a atualização der qualquer erro): **não trave e não vá conferir na mão**. Avise numa linha ("não consegui checar atualização, sigo com a versão X") e siga com a versão que tem.
 - Se a pasta não puder ser gravada (skill instalada só pra leitura), diga que tem versão nova e que a pessoa baixa de novo do GitHub.
 Versão desta pasta: arquivo `VERSAO`.
 
@@ -29,18 +29,19 @@ Pergunte, numa mensagem só:
 1. **Nicho** e público (ex.: oração, finanças, curiosidades, fitness) e o idioma.
 2. **Ideia** do vídeo, se já tiver. Se não tiver, a skill sugere 3 a partir da pesquisa.
 3. **Voz**: ElevenLabs com a voz dela (precisa de `ELEVENLABS_API_KEY` e `ELEVENLABS_VOICE_ID` no `.env`), a voz dela clonada grátis no PC (Chatterbox, com uma amostra de 10 a 20 s; a amostra pode vir do link de um vídeo dela, e a skill procura sozinha o trecho limpo, mas antes pergunte se a voz é dela ou autorizada) ou voz grátis pronta (Kokoro, roda no PC).
-4. **Formato da tela**: Short em pé (1080x1920), vídeo normal deitado (1920x1080) ou os dois. Vai em `"tela"` no `falas.json` (`"vertical"` ou `"horizontal"`).
-5. **Onde vai postar** (TikTok, YouTube, Instagram, Facebook, Kwai). Vai em `"plataformas"` no `falas.json`; sai um vídeo pra cada uma, com o volume certo dela.
-6. **Um vídeo ou a semana?** Se for a semana (ou vários), faça o calendário em lote (veja "Semana em lote").
-7. **Trilha**: feita em código pela skill (muda sozinha a cada vídeo) ou uma música que ela gerou numa IA de música (Suno, Udio, ElevenLabs Music...).
-8. **Mais canais**: se ela quer montar canais em outros idiomas com o mesmo tema (um canal por idioma). Só pergunte; não crie nada sem ela pedir.
+4. **Narrado ou diálogo?** Narrado: um narrador conta a história e os personagens reagem (o jeito de sempre). Diálogo: os personagens conversam entre si, cada um com a sua voz, sem narrador (ou com o narrador só no começo e no fim). A pessoa escolhe; se não disser, sugira pelo formato (história com briga, conversa ou piada de dois = diálogo; desafio, lista, oração, dica = narrado). Vai em `"modo"` no `falas.json` (`"narrado"` ou `"dialogo"`). Veja "Modo diálogo" no Passo 3.
+5. **Formato da tela**: Short em pé (1080x1920), vídeo normal deitado (1920x1080) ou os dois. Vai em `"tela"` no `falas.json` (`"vertical"` ou `"horizontal"`).
+6. **Onde vai postar** (TikTok, YouTube, Instagram, Facebook, Kwai). Vai em `"plataformas"` no `falas.json`; sai um vídeo pra cada uma, com o volume certo dela.
+7. **Um vídeo ou a semana?** Se for a semana (ou vários), faça o calendário em lote (veja "Semana em lote").
+8. **Trilha**: feita em código pela skill (muda sozinha a cada vídeo) ou uma música que ela gerou numa IA de música (Suno, Udio, ElevenLabs Music...).
+9. **Mais canais**: se ela quer montar canais em outros idiomas com o mesmo tema (um canal por idioma). Só pergunte; não crie nada sem ela pedir.
 Mostre **roteiro e lista de cenas** e espere o ok antes de gerar voz e vídeo.
 
 ## Passo 0,5: analisar os vídeos já postados (obrigatório antes de cada vídeo)
 Antes de pesquisar e escrever qualquer vídeo novo, olhe o que já foi postado no canal. É assim que o próximo sai melhor pra aquele nicho e aquele público. Nunca pule quando o canal já tem vídeo postado.
 1. **Quais vídeos**: os postados há **mais de 48 h** (antes disso os números ainda mudam). Os mais novos que 48 h só entram na lista "esperando".
 2. **Se a IA estiver logada no canal** (YouTube Studio, TikTok Studio, Instagram, Facebook, Kwai) ou tiver a API com as credenciais da pessoa: abra cada vídeo e leia os gráficos. No YouTube: curva de retenção, "continuaram assistindo" (assistiram x deslizaram), duração média, views, taxa de cliques da capa, de onde veio o público, curtidas, comentários, compartilhamentos, inscritos ganhos. No TikTok e nos outros: retenção, tempo médio, % que viu até o fim, de onde veio. Com a API: `python exemplo/oracao/tools/metricas.py --canal` mostra o painel de todos de uma vez, e `--api ID_DO_VIDEO` (de dentro da pasta do vídeo) liga cada queda da curva à fala e à cena.
-3. **Se não estiver logada**: peça à pessoa, numa mensagem só, os prints da aba de análise dos vídeos postados há mais de 48 h (ou o CSV). Veja `referencias/metricas.md`. Se ela não quiser mandar, siga e diga que o vídeo vai sem a análise.
+3. **Se não estiver logada**: se a pessoa já mandou os prints da aba de análise (ou o CSV) junto do pedido, use (veja `referencias/metricas.md`). **Se não mandou, ou se o pedido é um teste, não pare pra perguntar**: diga numa linha "Este vai sem a análise das métricas; quando quiser, me mande os prints dos vídeos com mais de 48 h" e siga direto pro roteiro.
 4. **O que tirar**: o vídeo que foi melhor (repita a estrutura dele com outra situação), o pior (não repita gancho, capa e tema), o segundo em que a curva cai em cada um, e o que os comentários pedem. Anote em `aprendizados/<nicho>.md` e na linha do vídeo em `aprendizados/historico-<canal>.md`.
 5. **Mostre à pessoa em 3 a 5 linhas** o que os números dizem e o que vai mudar no próximo vídeo, junto com o roteiro.
 Canal sem nenhum vídeo postado (ou todos com menos de 48 h): diga isso numa linha e siga.
@@ -77,11 +78,14 @@ Leia `referencias/vozes.md` e escolha o **perfil de voz do nicho** (tom, ritmo, 
 - Ajustes da ElevenLabs por nicho ficam em `vozes.narr.ajustes` (stability, similarity_boost, style, speed). Similarity alta (0,8-0,9) mantém o timbre da voz clonada; stability ~0,5 deixa a emoção variar; style baixo (0,2-0,4) evita exagero.
 - Voz clonada grátis: `"motor": "chatterbox"` com a amostra da pessoa e `"emocao"` por fala (veja `referencias/vozes.md`).
 - Gere: `python tools/voice.py`. Sem chave da ElevenLabs ou sem o Chatterbox instalado, usa a voz `reserva` (Kokoro grátis). Personagens extras usam Kokoro com `tom` diferente.
+- **Idioma**: `"lingua"` no `falas.json` (`"pt"`, `"en"`, `"es"`...). A Kokoro lê no idioma do roteiro e avisa se a voz escolhida for de outro (em inglês use `am_adam`, `af_heart`...; em português `pm_alex`, `pf_dora`). O `seo.py` também pesquisa nesse idioma e no país dele (inglês = EUA).
+- **Modo diálogo** (`"modo": "dialogo"`): cada personagem em `vozes` com motor, voz e, se quiser, `"nome"` (aparece pequeno em cima da legenda) e `"cor"` (cor da legenda dele; sem isso, o narrador fica branco e os outros pegam azul, rosa, verde...). Cada fala tem o `quem` de quem fala, com o mesmo nome do personagem em `rig.LOOKS`. No vídeo, a boca de quem fala abre e fecha no volume da própria voz (fecha nas pausas) e a legenda sai na cor dele, então dá pra saber quem está falando. Vozes bem diferentes entre si (homem e mulher, grave e agudo, `tom` diferente). Falas curtas e alternadas, com resposta rápida (`pausa` 0,2 a 0,4). Em `"narrado"` (o padrão) nada disso muda: a boca do personagem com fala abre e fecha no ritmo de sempre.
 - Se a voz soar estranha: ouça `voz/linhas/`, ajuste a marcação ou o texto **só daquela fala** e gere de novo com `--reusar` (as outras ficam).
 
 ## Passo 4: cenas e animação
 Edite `film/shots.py`: cada cena começa numa fala (âncora do `voz/timeline.json`), então tudo acompanha a voz.
-Estilo: um boneco base pra todo elenco (`rig.LOOKS`), **o rosto é a piada** (olhos enormes, estrela, espiral, suor), cenários chapados com contorno grosso, algo se mexendo a cada 1-3 s, entradas com pop (sem fade), câmera empurrando e tremendo nos impactos, interface de jogo (avisos, cartões de título; contador e cartões de DIA só no formato desafio).
+Estilo: um boneco base pra todo elenco (`rig.LOOKS`; olhos `pisca` pra piscadela, objetos `celular`, `conta`, `trofeu`, `caneca` em `prop`), **o rosto é a piada** (olhos enormes, estrela, espiral, suor), cenários chapados com contorno grosso, algo se mexendo a cada 1-3 s, entradas com pop (sem fade), câmera empurrando e tremendo nos impactos, interface de jogo (avisos, cartões de título; contador e cartões de DIA só no formato desafio).
+O balão do CTA do fim (`ui.chamada`) recebe `fim=self.TE` e some antes da emenda, e não aparece na volta da fita: o último quadro é igual à capa.
 Confira com `python tools/shot.py` (folha com a CAPA no 0 s + 15 quadros) e **olhe a folha** antes de renderizar. Varie cenário, cores e elenco (`rig.LOOKS`) de um vídeo pro outro.
 
 **Trilha**: diferente em todo vídeo. Sem música própria, o `sound.py` faz uma em código e sorteia tom, progressão e andamento pela semente (`"trilha": {"semente": N}`; sem isso, sai do título). Com música feita por IA, salve como `audio/musica.mp3` (ou `"trilha": {"arquivo": "...", "fonte": "Suno, data"}`) e anote a fonte. Nunca a mesma trilha em dois vídeos.
@@ -108,14 +112,14 @@ Só entregue com tudo OK. `medir.py` também avisa se a voz está **apressada** 
 ## Passo 6: postagem com SEO (todo vídeo)
 Siga `referencias/postagem-seo.md`:
 - Pesquise: `python tools/seo.py "termo" --pais BR --idioma pt` (no idioma e país de cada público). Mostra o que as pessoas digitam na busca e, com `YOUTUBE_API_KEY`, as tags dos vídeos que bombam.
-- Título com a palavra-chave no começo + curiosidade (um por plataforma), descrição com SEO, 10 a 15 tags do YouTube pesquisadas e **no máximo 5 hashtags** (no YouTube: 1 ou 2 fixas do nicho + 1 que muda a cada vídeo). Varie gancho, título e CTA em todo vídeo.
+- Título com a palavra-chave no começo + curiosidade (um por plataforma), descrição com SEO, 10 a 15 tags do YouTube pesquisadas e **no máximo 5 hashtags** (no YouTube: 1 ou 2 fixas do nicho + 1 que muda a cada vídeo), todas específicas do formato (nada de #shorts, #funny, #viral). Título = gancho + o termo que as pessoas buscam. Tags só do que está no vídeo. Responda sempre a pergunta de conteúdo alterado/IA. Varie gancho, título e CTA em todo vídeo.
 - Use o que o Passo 0,5 mostrou: o tipo de título e de capa que teve mais cliques, e o horário em que aquele público mais assiste (YouTube Studio > Público > "Quando seus espectadores estão no YouTube").
 - Capa: `render/capa.png` (o primeiro quadro); deitado, suba `render/thumb.jpg` como miniatura.
 - Na descrição, marque que é animação feita com ajuda de IA se a plataforma pedir (veja `referencias/monetizacao.md`).
 - Entregue o **pacote de postagem**: um bloco de código por item (título, descrição, tags, legenda de cada plataforma).
 - Acrescente a linha do vídeo em `aprendizados/historico-<canal>.md` (o próximo vídeo lê e não repete).
 - No YouTube, visibilidade **Pública** (nunca "Não listado": não entra no feed e não viraliza).
-- **Depois de postar**: entregue o primeiro comentário pronto (a pergunta do CTA, no idioma do canal, diferente a cada vídeo) e o checklist: comentar com a conta do canal, fixar o comentário, curtir o comentário, curtir o vídeo e responder os primeiros comentários (`referencias/postagem-seo.md`, seção 9).
+- **Depois de postar**: entregue o primeiro comentário pronto (a pergunta do CTA, no idioma do canal, diferente a cada vídeo) e o checklist: comentar com a conta do canal, fixar o comentário, curtir o comentário, curtir o vídeo, pôr o vídeo na playlist do tema (a skill diz qual, ou entrega nome e descrição de uma nova se o tema não tiver) e responder os primeiros comentários (`referencias/postagem-seo.md`, seção 9).
 - **Não poste nada sozinho.** Quem posta é o dono do canal; se ele mandar a IA postar e ela tiver acesso, preencha todos os campos.
 
 ## Semana em lote (quando pedirem vários vídeos ou a semana)

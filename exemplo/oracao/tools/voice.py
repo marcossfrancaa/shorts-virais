@@ -128,6 +128,30 @@ def eleven(linha, cfg, base):
 
 _kokoro = None
 
+# Kokoro: o idioma da leitura segue o do roteiro ("lingua" no falas.json). Antes ficava
+# fixo em pt-br e um roteiro em inglês saía com pronúncia de português.
+KOKORO_IDIOMAS = {"pt": "pt-br", "en": "en-us", "es": "es", "fr": "fr-fr", "it": "it",
+                  "hi": "hi", "ja": "ja", "zh": "cmn"}
+KOKORO_PREFIXO = {"p": "pt-br", "a": "en-us", "b": "en-gb", "e": "es", "f": "fr-fr", "i": "it",
+                  "h": "hi", "j": "ja", "z": "cmn"}            # pm_alex = português, am_adam = inglês...
+
+
+_avisou = set()
+
+
+def kokoro_idioma(lingua, voz):
+    """Idioma da Kokoro pra uma fala: o do roteiro; sem isso, o da voz escolhida."""
+    lg = (lingua or "").lower().replace("_", "-")
+    if lg in set(KOKORO_IDIOMAS.values()) | set(KOKORO_PREFIXO.values()):
+        return lg
+    lg = KOKORO_IDIOMAS.get(lg.split("-")[0])
+    pela_voz = KOKORO_PREFIXO.get((voz or "p")[0])
+    if lg and pela_voz and lg[:2] != pela_voz[:2] and voz not in _avisou:
+        _avisou.add(voz)
+        print(f"AVISO: a voz {voz} é de outro idioma ({pela_voz}) e o roteiro é {lg}; "
+              f"troque por uma voz do idioma (ex.: am_adam/af_heart em inglês, pm_alex em português).")
+    return lg or pela_voz or "pt-br"
+
 
 def kokoro(linha, cfg, base):
     global _kokoro
@@ -142,7 +166,9 @@ def kokoro(linha, cfg, base):
                 urllib.request.urlretrieve(KOKORO_URL + nome, os.path.join(pasta, nome))
         _kokoro = Kokoro(os.path.join(pasta, KOKORO_ARQS[0]), os.path.join(pasta, KOKORO_ARQS[1]))
     amostras, sr = _kokoro.create(sem_tags(linha["fala"]), voice=cfg.get("voz", "pm_alex"),
-                                  speed=linha.get("velocidade", cfg.get("velocidade", 1.0)), lang="pt-br")
+                                  speed=linha.get("velocidade", cfg.get("velocidade", 1.0)),
+                                  lang=kokoro_idioma(cfg.get("lingua_kokoro") or cfg.get("lingua") or LINGUA_GERAL,
+                                                     cfg.get("voz", "pm_alex")))
     sf.write(base + ".wav", amostras, sr)
     return base + ".wav"
 

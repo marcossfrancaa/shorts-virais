@@ -16,6 +16,7 @@ import os
 import subprocess
 import sys
 import time
+import wave
 from concurrent.futures import ProcessPoolExecutor
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -51,7 +52,13 @@ def main():
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
            "-r", str(fps), "-i", "-"]
     if os.path.exists(mix):
-        cmd += ["-i", mix, "-c:a", "aac", "-b:a", "192k", "-shortest"]
+        # o vídeo inteiro vai até o fim da volta pro começo (loop). Se o áudio for mais curto
+        # (mix.wav velho, de antes de mudar as falas), completa com silêncio em vez de cortar o fim.
+        with wave.open(mix) as w:
+            dur_mix = w.getnframes() / w.getframerate()
+        if dur_mix < dur - 0.1:
+            print(f"AVISO: audio/mix.wav tem {dur_mix:.1f}s e o vídeo {dur:.1f}s. Rode tools/sound.py de novo.")
+        cmd += ["-i", mix, "-c:a", "aac", "-b:a", "192k", "-af", "apad", "-t", f"{n / fps:.3f}"]
     cmd += ["-c:v", "libx264", "-preset", "veryfast" if a.rapido else "medium", "-crf", "20", "-pix_fmt", "yuv420p",
             "-movflags", "+faststart", a.saida]
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
@@ -75,7 +82,7 @@ def main():
             continue
         out = plataformas.arquivo_video(RAIZ, pl)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", a.saida, "-i", aud, "-map", "0:v", "-map", "1:a",
-                        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out],
+                        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-af", "apad", "-t", f"{n / fps:.3f}", "-movflags", "+faststart", out],
                        check=True)
         print(f"  {plataformas.PLATAFORMAS[pl]['nome']}: {out}")
     # capa = primeiro quadro (e thumbnail, se for deitado)
