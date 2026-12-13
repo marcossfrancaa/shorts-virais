@@ -45,5 +45,5 @@ Pra quem não quer pagar ElevenLabs. Chatterbox Multilingual (Resemble AI), lice
 ```
 - **Emoção por fala**: `"emocao"` vai de 0,25 (calma, íntima) a 1,0 (intensa). Oração: 0,35 a 0,5; virada ou louvor: 0,6 a 0,7. Também lê a primeira marcação da fala: `[softly]` 0,35, `[warm]` 0,45, `[excited]` 0,8. Com emoção alta o motor acelera; o `voice.py` já põe `"ritmo"` 0,35 pra segurar (pode ajustar por fala; mais baixo = mais devagar).
 - **Gerar**: `python tools/voice.py`. Sem o Chatterbox instalado, usa a `reserva`.
-- O áudio sai com uma marca d'água inaudível da Resemble AI (identifica que é voz de IA). Na postagem, marque conteúdo alterado ou sintético quando a plataforma pedir.
+- O áudio sai com uma marca d'água inaudível da Resemble AI (identifica que é voz de IA). Na postagem, a pergunta de conteúdo alterado ou sintético segue `referencias/postagem-seo.md` §7 (voz clonada de pessoa real = Sim).
 - O projeto foi encerrado pela Resemble AI em agosto de 2026: continua público e com licença MIT, mas sem atualizações. Se um dia não instalar mais, use ElevenLabs ou Kokoro.

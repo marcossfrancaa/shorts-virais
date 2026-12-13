@@ -17,7 +17,11 @@ import subprocess
 import sys
 import time
 import wave
+
 from concurrent.futures import ProcessPoolExecutor
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import plataformas  # noqa: E402
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, "film"))
@@ -60,7 +64,7 @@ def main():
             print(f"AVISO: audio/mix.wav tem {dur_mix:.1f}s e o vídeo {dur:.1f}s. Rode tools/sound.py de novo.")
         cmd += ["-i", mix, "-c:a", "aac", "-b:a", "192k", "-af", "apad", "-t", f"{n / fps:.3f}"]
     cmd += ["-c:v", "libx264", "-preset", "veryfast" if a.rapido else "medium", "-crf", "20", "-pix_fmt", "yuv420p",
-            "-movflags", "+faststart", a.saida]
+            "-movflags", "+faststart"] + plataformas.LIMPA_FFMPEG + [a.saida]
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     t0 = time.time()
     with ProcessPoolExecutor(max_workers=os.cpu_count()) as ex:
@@ -70,11 +74,11 @@ def main():
                 print(f"  {i}/{n} quadros  ({time.time() - t0:.0f}s)", flush=True)
     ff.stdin.close()
     ff.wait()
+    plataformas.limpa_video(a.saida)  # tira a marca do codificador que o libx264 deixa no vídeo
     print(f"{a.saida}  {n} quadros em {time.time() - t0:.0f}s")
     # uma cópia por plataforma: mesma imagem, áudio no volume de cada uma (sem renderizar de novo)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import json
-    import plataformas
     falas = json.load(open(os.path.join(RAIZ, "falas.json"), encoding="utf-8"))
     for pl in plataformas.lista(falas):
         aud = plataformas.arquivo_audio(RAIZ, pl)
@@ -82,11 +86,12 @@ def main():
             continue
         out = plataformas.arquivo_video(RAIZ, pl)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", a.saida, "-i", aud, "-map", "0:v", "-map", "1:a",
-                        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-af", "apad", "-t", f"{n / fps:.3f}", "-movflags", "+faststart", out],
+                        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-af", "apad", "-t", f"{n / fps:.3f}", "-movflags", "+faststart"] + plataformas.LIMPA_FFMPEG + [out],
                        check=True)
         print(f"  {plataformas.PLATAFORMAS[pl]['nome']}: {out}")
     # capa = primeiro quadro (e thumbnail, se for deitado)
     for arq in plataformas.salva_capa(Filme().quadro(0.0), RAIZ, FORMATO):
+        plataformas.limpa_imagem(arq)
         print(f"  capa: {arq}")
 
 

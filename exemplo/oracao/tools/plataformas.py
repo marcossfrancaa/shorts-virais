@@ -62,3 +62,63 @@ def salva_capa(img, raiz, formato):
                 break
         saidas.append(thumb)
     return saidas
+
+
+# ------------------------------------------------------------------ metadados limpos
+# Todo arquivo entregue (vídeo de cada plataforma, capa, thumb) sai SEM metadados: sem nome de
+# programa (encoder do FFmpeg, x264), sem data, sem título, sem EXIF. Vídeo só leva o que o
+# formato exige. O medir.py confere.
+LIMPA_FFMPEG = ["-map_metadata", "-1", "-map_chapters", "-1", "-fflags", "+bitexact",
+                "-flags:v", "+bitexact", "-flags:a", "+bitexact", "-bsf:v", "filter_units=remove_types=6"]
+_TAGS_OK = {"major_brand", "minor_version", "compatible_brands", "language", "handler_name", "vendor_id"}
+
+
+def limpa_video(arq):
+    """Regrava o vídeo sem metadados (cópia direta, sem perder qualidade)."""
+    import os
+    import subprocess
+    tmp = arq + ".limpo.mp4"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", arq, "-map", "0", "-c", "copy"] + LIMPA_FFMPEG +
+                   ["-movflags", "+faststart", tmp], check=True)
+    if confere_limpo(tmp):                 # o áudio AAC do FFmpeg leva o nome dele dentro: refaz só o áudio
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", arq, "-map", "0", "-c:v", "copy", "-c:a", "aac",
+                        "-b:a", "192k"] + LIMPA_FFMPEG + ["-movflags", "+faststart", tmp], check=True)
+    os.replace(tmp, arq)
+    return arq
+
+
+def limpa_imagem(arq):
+    """Regrava a imagem só com os pixels (sem texto do PNG, sem EXIF)."""
+    from PIL import Image
+    im = Image.open(arq)
+    limpa = Image.new(im.mode, im.size)
+    limpa.putdata(list(im.getdata()))
+    if arq.lower().endswith((".jpg", ".jpeg")):
+        limpa.convert("RGB").save(arq, quality=90, optimize=True)
+    else:
+        limpa.save(arq)
+    return arq
+
+
+def confere_limpo(arq):
+    """Lista o que sobrou de metadado no arquivo ([] = limpo)."""
+    import json
+    import subprocess
+    sobra = []
+    if arq.lower().endswith((".png", ".jpg", ".jpeg")):
+        from PIL import Image
+        im = Image.open(arq)
+        sobra += [k for k in im.info if k not in ("dpi", "jfif", "jfif_version", "jfif_unit", "jfif_density",
+                                                    "progressive", "progression", "gamma", "aspect")]
+        if hasattr(im, "getexif") and len(im.getexif()):
+            sobra.append("exif")
+        return sobra
+    p = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format_tags:stream_tags", "-of", "json", arq],
+                       capture_output=True, text=True)
+    d = json.loads(p.stdout or "{}")
+    for bloco in [d.get("format", {})] + d.get("streams", []):
+        sobra += [f"{k}={v}" for k, v in (bloco.get("tags") or {}).items() if k not in _TAGS_OK]
+    with open(arq, "rb") as f:
+        dado = f.read()
+    sobra += [m.decode() for m in (b"x264 - core", b"Lavf", b"Lavc") if m in dado]
+    return sobra

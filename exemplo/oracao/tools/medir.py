@@ -133,6 +133,16 @@ def main():
         if abs(L - alvo) > 1.0:
             ruins.append(f"{pl} {L:.1f} longe do alvo {alvo:.0f}")
     ok(not ruins, "volume por plataforma", "; ".join(vols + ruins) + " LUFS")
+    sujos = []
+    arqs = [plataformas.arquivo_video(RAIZ, pl) for pl in plataformas.lista(falas)]
+    arqs += [os.path.join(RAIZ, "render", n) for n in ("video.mp4", "capa.png", "capa_horizontal.png", "thumb.jpg")]
+    for arq in arqs:
+        if os.path.exists(arq):
+            sobra = plataformas.confere_limpo(arq)
+            if sobra:
+                sujos.append(f"{os.path.basename(arq)}: {', '.join(sobra)}")
+    ok(not sujos, "metadados limpos", ("; ".join(sujos) + " (rode tools/limpa.py nesses arquivos)") if sujos
+       else "vídeos e capas sem nome de programa, data ou EXIF")
     narr = sum(l["end"] - l["start"] for l in tl["lines"]) / tl["duration"]
     ok(narr > 0.6, "narração", f"voz em {narr * 100:.0f}% do tempo")
 

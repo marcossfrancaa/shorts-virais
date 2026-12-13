@@ -10,7 +10,7 @@ O YouTube não paga "conteúdo inautêntico": vídeo em massa, repetitivo, feito
 - [ ] Voz: a sua clonada (ElevenLabs, conforme o plano da sua conta) ou Kokoro (Apache 2.0, pode monetizar).
 - [ ] Sem promessa de milagre, cura, dinheiro garantido ou informação falsa no vídeo, título ou descrição.
 - [ ] Nicho de saúde/finanças: nada de conselho que pareça profissional sem a ressalva.
-- [ ] Animação cartoon não precisa da marcação "alterado ou sintético". Se usar voz clonada imitando outra pessoa real ou cena realista, marque.
+- [ ] Pergunta "conteúdo alterado ou sintético": **Não** por padrão (animação cartoon é Não). **Sim** só quando parece real: voz clonada de pessoa real, cena realista ou pessoa real dizendo o que não disse (critério do YouTube).
 - [ ] Qualidade antes de quantidade: melhor 1 vídeo por dia bem feito do que 10 iguais.
 - [ ] Postar é com a pessoa. A skill nunca posta sozinha.
 

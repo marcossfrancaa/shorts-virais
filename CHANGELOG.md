@@ -2,6 +2,10 @@
 
 A versão é a data (ano.mês.dia). Antes de cada vídeo, rode `python atualizar.py`: ele compara com o GitHub e mostra o que mudou aqui.
 
+## 2026.12.13.9
+- **Metadados limpos (passo fixo):** o `render.py` entrega todo vídeo e a capa/thumb sem nome de programa, data, codificador ou EXIF (`-map_metadata -1 -fflags +bitexact -flags:v +bitexact -flags:a +bitexact`, e o vídeo principal passa por uma limpeza no fim). Novo `limpa.py` pra limpar qualquer arquivo que saiu de outro jeito, e o `medir.py` ganhou a meta "metadados limpos" (confere com ffprobe).
+- **Pergunta de conteúdo alterado/sintético ao postar:** fica em **Não** por padrão; **Sim** só quando o vídeo parece real (voz clonada de pessoa real, cena realista, pessoa real dizendo o que não disse), como diz o YouTube. Cartoon é Não.
+
 ## 2026.12.13.8
 
 - **Modo diálogo** (novo, opcional): `"modo": "dialogo"` no falas.json faz os personagens conversarem, cada um com a sua voz. A boca de quem fala abre e fecha no volume da própria voz (fecha nas pausas), a legenda sai na cor de cada personagem e o nome dele aparece pequeno em cima. `"narrado"` continua sendo o padrão e não mudou nada. A skill pergunta qual dos dois no Passo 0.

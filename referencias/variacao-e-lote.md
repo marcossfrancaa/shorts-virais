@@ -17,7 +17,7 @@ Antes de escrever um vídeo novo, leia as últimas 10 linhas. O novo **não repe
   - Feita em código: o `sound.py` já sorteia tom, progressão, andamento e melodia pela semente (`"trilha": {"semente": N}` no `falas.json`; sem isso, sai do título). Anote a semente no histórico e nunca use a mesma.
   - Música feita por IA (Suno, Udio, ElevenLabs Music...): salve como `audio/musica.mp3` ou ponha `"trilha": {"arquivo": "...", "fonte": "Suno, 13/12/2026"}`. Guarde a fonte: se vier uma reivindicação de direitos, é a prova. Confira se o plano da ferramenta permite uso comercial. Uma música por vídeo, sem repetir.
 - **Voz**: o perfil do nicho, mas variando a emoção e o ritmo conforme o roteiro.
-- **Aviso de IA**: marque "conteúdo alterado ou sintético" no YouTube quando a IA fizer algo que parece real (pessoa, lugar, acontecimento). Animação cartoon não precisa.
+- **Pergunta de IA**: "conteúdo alterado ou sintético" fica em Não; Sim só quando o vídeo parece real (voz clonada de pessoa real, cena realista, pessoa real dizendo o que não disse). Animação cartoon é Não.
 
 ## 3. Semana em lote
 Quando a pessoa pedir vários vídeos ou "a semana":

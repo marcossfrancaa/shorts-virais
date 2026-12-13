@@ -94,7 +94,7 @@ Confira com `python tools/shot.py` (folha com a CAPA no 0 s + 15 quadros) e **ol
 ```
 python tools/sound.py     # efeitos + trilha feitos em código, voz 15 dB acima, volume no padrão de cada plataforma
 python tools/render.py    # render/video_<plataforma>.mp4 (60 fps) + capa.png; --rapido pra conferir
-python tools/medir.py     # metas: duração, eventos, movimento, loop, zona segura, CTA, volume, voz
+python tools/medir.py     # metas: duração, eventos, movimento, loop, zona segura, CTA, volume, metadados, voz
 ```
 Pros dois formatos: rode `render.py` e `medir.py` de novo com `TELA=horizontal` na frente (sai `video_<plataforma>_horizontal.mp4`, `capa_horizontal.png` e `thumb.jpg`).
 
@@ -109,13 +109,14 @@ Pros dois formatos: rode `render.py` e `medir.py` de novo com `TELA=horizontal` 
 O YouTube publica o padrão dele; TikTok, Instagram e Kwai não publicam um número oficial, então a skill usa o que os vídeos fortes de lá medem. Pra outra plataforma, acrescente uma linha em `tools/plataformas.py`.
 Só entregue com tudo OK. `medir.py` também avisa se a voz está **apressada** (palavras/s acima do limite do nicho), **sem respiro** ou **robótica** (energia chapada).
 
+**Metadados limpos (passo fixo, antes de entregar qualquer vídeo):** o `render.py` já entrega os vídeos e a capa/thumb sem nome de programa, data, codificador ou EXIF (ffmpeg com `-map_metadata -1 -fflags +bitexact -flags:v +bitexact -flags:a +bitexact`), e o `medir.py` confere com ffprobe na meta "metadados limpos". Arquivo que saiu de outro jeito (editado em outro programa, cortado, convertido, capa refeita) passa por `python tools/limpa.py arquivo1 arquivo2...` antes de entregar. Só entregue com OK.
+
 ## Passo 6: postagem com SEO (todo vídeo)
 Siga `referencias/postagem-seo.md`:
 - Pesquise: `python tools/seo.py "termo" --pais BR --idioma pt` (no idioma e país de cada público). Mostra o que as pessoas digitam na busca e, com `YOUTUBE_API_KEY`, as tags dos vídeos que bombam.
-- Título com a palavra-chave no começo + curiosidade (um por plataforma), descrição com SEO, 10 a 15 tags do YouTube pesquisadas e **no máximo 5 hashtags** (no YouTube: 1 ou 2 fixas do nicho + 1 que muda a cada vídeo), todas específicas do formato (nada de #shorts, #funny, #viral). Título = gancho + o termo que as pessoas buscam. Tags só do que está no vídeo. Responda sempre a pergunta de conteúdo alterado/IA. Varie gancho, título e CTA em todo vídeo.
+- Título com a palavra-chave no começo + curiosidade (um por plataforma), descrição com SEO, 10 a 15 tags do YouTube pesquisadas e **no máximo 5 hashtags** (no YouTube: 1 ou 2 fixas do nicho + 1 que muda a cada vídeo), todas específicas do formato (nada de #shorts, #funny, #viral). Título = gancho + o termo que as pessoas buscam. Tags só do que está no vídeo. Pergunta de conteúdo alterado/sintético: **Não** por padrão; **Sim** só quando o vídeo parece real (voz clonada de pessoa real, cena realista, pessoa real dizendo o que não disse). Cartoon é Não. Varie gancho, título e CTA em todo vídeo.
 - Use o que o Passo 0,5 mostrou: o tipo de título e de capa que teve mais cliques, e o horário em que aquele público mais assiste (YouTube Studio > Público > "Quando seus espectadores estão no YouTube").
 - Capa: `render/capa.png` (o primeiro quadro); deitado, suba `render/thumb.jpg` como miniatura.
-- Na descrição, marque que é animação feita com ajuda de IA se a plataforma pedir (veja `referencias/monetizacao.md`).
 - Entregue o **pacote de postagem**: um bloco de código por item (título, descrição, tags, legenda de cada plataforma).
 - Acrescente a linha do vídeo em `aprendizados/historico-<canal>.md` (o próximo vídeo lê e não repete).
 - No YouTube, visibilidade **Pública** (nunca "Não listado": não entra no feed e não viraliza).
