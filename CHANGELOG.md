@@ -2,6 +2,9 @@
 
 A versão é a data (ano.mês.dia). Antes de cada vídeo, rode `python atualizar.py`: ele compara com o GitHub e mostra o que mudou aqui.
 
+## 2026.12.13.11
+- **Conferência do loop corrigida:** o `medir.py` comparava o último quadro com um "primeiro quadro" tirado do filtro de 10 quadros por segundo, que nem sempre é o primeiro do arquivo, e no vídeo deitado ainda espremia a imagem em pé. O loop dava diferença falsa (ex.: 14,8 num vídeo que emenda certinho, quando a diferença real era 0,5). Agora pega o primeiro e o último quadro reais, na proporção do vídeo.
+
 ## 2026.12.13.10
 - **Sempre o master na postagem** (regra de monetização): suba o vídeo do `render/` como saiu, 1080x1920 ou 1920x1080 a 60 quadros por segundo; nunca versão comprimida ou reduzida pra caber em limite de envio. Novo `confere_envio.py` confere com ffprobe resolução, quadros e metadados antes de postar ("PODE POSTAR" ou "NÃO POSTE"), e o `medir.py` ganhou a meta "qualidade master". Se a ferramenta de envio não aceitar o master, quem escolhe o arquivo é a pessoa.
 - **Elenco fixo do canal** (opcional): na primeira vez a skill pergunta se o canal tem personagens fixos. Se tiver, cria um arquivo de elenco na pasta da pessoa, fora da skill (nome, aparência e cores, voz por motor, jeito de falar), e todo vídeo com `"elenco"` no `falas.json` reusa: o boneco sai igual, com a mesma voz, cor e nome na legenda. A história, as falas e as cenas continuam mudando. Sem elenco, nada muda. Formato em `referencias/elenco.md`; `elenco/` e `elenco*.json` no `.gitignore`.

@@ -33,10 +33,24 @@ def ok(cond, nome, det):
     res.append((cond, nome, det))
 
 
+# tamanho pequeno pra comparar quadros, na proporção do vídeo (em pé 108x192, deitado 192x108)
+PW, PH = (192, 108) if FORMATO == "horizontal" else (108, 192)
+
+
 def quadros(v, fps=10):
-    b = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", v, "-vf", f"fps={fps},scale=108:192,format=gray",
+    b = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", v, "-vf", f"fps={fps},scale={PW}:{PH},format=gray",
                         "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
-    return np.frombuffer(b, np.uint8).reshape(-1, 192, 108).astype(np.float32)
+    return np.frombuffer(b, np.uint8).reshape(-1, PH, PW).astype(np.float32)
+
+
+def quadro_ponta(v, fim=False):
+    """O 1º quadro de verdade (ou o último, com fim=True). O filtro fps não serve pra isso:
+    o 1º quadro dele pode não ser o 1º do arquivo, e aí o loop e a capa davam errado."""
+    ent = (["-sseof", "-0.3"] if fim else []) + ["-i", v]
+    b = subprocess.run(["ffmpeg", "-loglevel", "error"] + ent + ["-vf", f"scale={PW}:{PH},format=gray"]
+                       + ([] if fim else ["-frames:v", "1"]) + ["-f", "rawvideo", "-"],
+                       capture_output=True, check=True).stdout
+    return np.frombuffer(b, np.uint8).reshape(-1, PH, PW)[-1].astype(np.float32)
 
 
 def audio(v, sr=16000):
@@ -71,16 +85,14 @@ def main():
         parado = parado + 1 if m < 0.6 else 0
         maior = max(maior, parado)
     ok(maior / 10 <= 2.5, "movimento", f"maior trecho parado {maior / 10:.1f} s (máx 2,5)")
-    ult = subprocess.run(["ffmpeg", "-loglevel", "error", "-sseof", "-0.3", "-i", v, "-vf",
-                          "scale=108:192,format=gray", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
-    ult = np.frombuffer(ult, np.uint8).reshape(-1, 192, 108)[-1].astype(np.float32)
-    loop = np.abs(q[0] - ult).mean()
+    q0 = quadro_ponta(v)
+    loop = np.abs(q0 - quadro_ponta(v, fim=True)).mean()
     ok(loop < 6, "loop", f"diferença primeiro x último quadro {loop:.1f} (máx 6)")
 
     # ---- capa: o primeiro quadro é a capa do vídeo (feed, perfil, Shorts)
     from PIL import Image
     tem_texto = bool(f.seek(0.0).textos)
-    claro = float(np.asarray(q[0], dtype=float).mean())
+    claro = float(np.asarray(q0, dtype=float).mean())
     suf = "_horizontal" if FORMATO == "horizontal" else ""
     falta = [n for n in [f"capa{suf}.png"] + (["thumb.jpg"] if FORMATO == "horizontal" else [])
              if not os.path.exists(os.path.join(RAIZ, "render", n))]
