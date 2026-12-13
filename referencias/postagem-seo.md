@@ -1,0 +1,66 @@
+# Postagem com SEO: título, descrição, tags e hashtags (todo vídeo)
+
+Faça isto **a cada vídeo**, antes de entregar. Nada de título, tag ou hashtag repetido de vídeo anterior.
+
+## 1. Pesquisa (5 minutos)
+- Rode `python exemplo/oracao/tools/seo.py "termo principal" --pais BR --idioma pt` (e de novo no idioma/país de cada público, ex.: `--pais US --idioma en`).
+  - Mostra o que as pessoas **digitam** na busca do YouTube (autocompletar).
+  - Com `YOUTUBE_API_KEY`, mostra as **tags, hashtags e palavras dos títulos** dos vídeos mais vistos do tema nos últimos 60 dias.
+- Sem chave ou sem internet no script, pesquise na web: digite o termo na busca do YouTube e anote o autocompletar; veja as hashtags em alta no TikTok Creative Center (país certo); abra 3 vídeos que estouraram e veja título, descrição e hashtags.
+- Escolha **uma palavra-chave principal**: a busca real mais específica que combina com o vídeo ("salmo 91 oração de proteção", não "oração"). E 3 a 5 variações (outras buscas do autocompletar).
+
+## 2. Título (um por plataforma, no idioma do público)
+- Palavra-chave principal **no começo** (primeiros 40 caracteres) + curiosidade ou emoção. Até 70 caracteres.
+- Promete só o que o vídeo entrega. Nada de clickbait mentiroso, milagre ou dinheiro garantido.
+- Varie o molde: pergunta, frase direta, número, "você"... Nunca o mesmo molde dois vídeos seguidos.
+- YouTube: título com SEO. TikTok/Instagram: a primeira linha da legenda faz o papel do título (eles também são busca).
+
+## 3. Descrição (YouTube)
+- **1ª linha** (é o que aparece antes do "mais"): palavra-chave principal + gancho, numa frase natural.
+- 2 a 4 frases contando o vídeo com as variações da pesquisa, sem encher de palavra-chave.
+- O CTA do vídeo (a palavra pra comentar), o CTA pra se inscrever com o link e o link da playlist do tema (o modelo dos padrões de envio já traz isso).
+- Hashtags no fim (o YouTube mostra as 3 primeiras acima do título): **1 ou 2 fixas do nicho** (sempre as mesmas no canal) **+ 1 que muda a cada vídeo**.
+
+## 4. Tags (campo do YouTube, até 500 caracteres)
+- 10 a 15: a palavra-chave exata, as variações do autocompletar, as tags dos vídeos que bombam **que combinam com o vídeo**, o tema em inglês se o público for de fora, e o nome do canal.
+- Nada de tag que não tem a ver com o vídeo nem com o estilo dele (ex.: "stick figure" num vídeo de desenho cartoon): o YouTube trata como spam (metadados enganosos).
+- O próprio YouTube diz que as tags pesam pouco. O que ranqueia é título, descrição, a capa e quanta gente assiste até o fim. Faça as tags, mas capriche no resto.
+
+## 5. Hashtags (todas as plataformas)
+- **YouTube**: 1 ou 2 fixas do nicho + 1 que muda a cada vídeo (seção 3).
+- **TikTok, Instagram, Facebook, Kwai**: **no máximo 5**, pesquisadas: 1 ampla do nicho + 3 ou 4 específicas do vídeo. Troque a cada vídeo.
+- Vão no mesmo bloco do título/legenda.
+
+## 6. Capa
+- A capa é o **primeiro quadro do vídeo** (a skill desenha ele bonito, com o texto da capa). Sai em `render/capa.png`.
+- YouTube Shorts e TikTok: escolha o primeiro quadro como capa (ou suba `capa.png` onde a plataforma deixar).
+- Vídeo deitado no YouTube: suba `render/thumb.jpg` (1280x720) como miniatura personalizada. Precisa do canal verificado por telefone.
+
+## 7. Na hora de subir (YouTube)
+- Público: **"Não, não é conteúdo para crianças"** quando não for (conteúdo infantil perde anúncio personalizado e comentários).
+- Idioma do vídeo e do título, categoria do nicho, playlist do tema.
+- "Conteúdo alterado ou sintético": marque **sim** quando a IA cria algo que parece real (pessoa, lugar ou fato realista). Animação cartoon não precisa. Veja `referencias/monetizacao.md`.
+- Visibilidade: **Pública**. Nunca "Não listado" nem "Privado": vídeo não listado não entra no feed nem na busca e não tem como viralizar. Se for agendar, ele fica público na hora marcada.
+- Mesmo horário dos outros vídeos do canal. Depois de postar, faça a seção 9.
+
+## 8. O que entregar (pacote de postagem)
+Um bloco de código por item, pra copiar com um toque:
+1. Arquivo de cada plataforma (`render/video_tiktok.mp4`, `video_youtube.mp4`...) e a capa (`capa.png`, `thumb.jpg` se deitado).
+2. Título do YouTube.
+3. Descrição do YouTube.
+4. Tags do YouTube (separadas por vírgula).
+5. Legenda do TikTok (título + até 5 hashtags).
+6. Legenda do Instagram/Facebook/Kwai (título + até 5 hashtags).
+7. Primeiro comentário do canal (seção 9), num bloco só.
+
+**Postar é com o dono do canal.** Se ele mandar a IA postar e ela tiver acesso à conta, preencha todos os campos acima; se não, entregue o pacote pronto.
+
+## 9. Depois de postar (logo que o vídeo entrar no ar)
+A skill entrega o **texto do primeiro comentário** pronto pra copiar e este checklist. Quem faz é o dono do canal; se ele mandar a IA fazer e ela estiver logada na conta do canal, ela faz e confirma cada item.
+1. **Comentar** no vídeo, com a conta do canal: a pergunta do CTA, curta, no idioma do canal (ex.: "Você vai orar antes do celular amanhã? Comenta AMÉM"). Uma pergunta diferente a cada vídeo: confira as últimas em `aprendizados/historico-<canal>.md` e não repita.
+2. **Fixar** esse comentário (YouTube: ⋮ > Fixar; TikTok: segure o comentário > Fixar).
+3. **Curtir** o comentário (no YouTube, dê o coração de criador também).
+4. **Curtir o vídeo** que acabou de postar.
+5. Na primeira hora, responda e curta os primeiros comentários de quem assistiu.
+
+Anote no histórico do canal a pergunta usada, pra o próximo vídeo usar outra.

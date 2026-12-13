@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Confere o vídeo antes de postar. Cada linha: OK ou AJUSTAR, com o motivo.
+
+Metas (vêm dos vídeos que deram certo e das regras do YouTube/TikTok):
+  - 1 minuto (57 a 63 s), pelo menos 13 eventos a cada 10 s, nada parado mais de 2,5 s
+  - último quadro igual ao primeiro (loop)
+  - capa: o primeiro quadro tem o texto da capa e não é escuro; sai render/capa.png
+    (deitado: também render/thumb.jpg 1280x720, menos de 2 MB)
+  - texto de interface dentro da zona segura (em pé: x 80..920, y 300..1500; deitado: 5% de margem)
+  - nada de "se inscreva" no meio; CTA de uma palavra só no fim
+  - narração do começo ao fim, voz 15 dB acima do resto, volume no padrão de cada plataforma, sem buraco de silêncio > 1 s
+  - voz: não apressada (palavras/s dentro do limite do nicho), com respiros, sem fala robótica (energia variando)
+
+Uso: python tools/medir.py [render/video.mp4]
+"""
+import json
+import os
+import subprocess
+import sys
+
+import numpy as np
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(RAIZ, "film"))
+from film import Filme  # noqa: E402
+from core import FORMATO, H, SEGURA, W  # noqa: E402
+
+PERFIS = os.path.join(os.path.dirname(os.path.dirname(RAIZ)), "referencias", "vozes.json")
+res = []
+
+
+def ok(cond, nome, det):
+    res.append((cond, nome, det))
+
+
+def quadros(v, fps=10):
+    b = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", v, "-vf", f"fps={fps},scale=108:192,format=gray",
+                        "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(b, np.uint8).reshape(-1, 192, 108).astype(np.float32)
+
+
+def audio(v, sr=16000):
+    b = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", v, "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"],
+                       capture_output=True, check=True).stdout
+    return np.frombuffer(b, np.int16).astype(np.float32) / 32768
+
+
+def lufs(v):
+    e = subprocess.run(["ffmpeg", "-hide_banner", "-i", v, "-af", "loudnorm=print_format=json", "-f", "null", "-"],
+                       capture_output=True, text=True).stderr
+    return float(json.loads(e[e.rindex("{"):e.rindex("}") + 1])["input_i"])
+
+
+def main():
+    v = sys.argv[1] if len(sys.argv) > 1 else os.path.join(RAIZ, "render", "video" + ("_horizontal" if FORMATO == "horizontal" else "") + ".mp4")
+    f = Filme()
+    r = f.r
+    tl = json.load(open(os.path.join(RAIZ, "voz", "timeline.json"), encoding="utf-8"))
+    falas = json.load(open(os.path.join(RAIZ, "falas.json"), encoding="utf-8"))
+
+    # ---- duração e ritmo
+    q = quadros(v)
+    dur = len(q) / 10
+    ok(57 <= dur <= 63, "duração", f"{dur:.1f} s (meta: 1 minuto, 57 a 63 s)")
+    eventos = sorted(set([round(t, 2) for t in r.POPS] + [round(b["s"], 2) for b in f.blocos]))
+    pior = min(sum(1 for e in eventos if a <= e < a + 10) for a in np.arange(0, max(0.1, r.TE - 10), 1.0))
+    ok(pior >= 13, "eventos", f"pior janela de 10 s tem {pior} (meta 13+)")
+    mov = np.abs(np.diff(q, axis=0)).mean(axis=(1, 2))
+    parado, maior = 0, 0
+    for m in mov:
+        parado = parado + 1 if m < 0.6 else 0
+        maior = max(maior, parado)
+    ok(maior / 10 <= 2.5, "movimento", f"maior trecho parado {maior / 10:.1f} s (máx 2,5)")
+    ult = subprocess.run(["ffmpeg", "-loglevel", "error", "-sseof", "-0.3", "-i", v, "-vf",
+                          "scale=108:192,format=gray", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
+    ult = np.frombuffer(ult, np.uint8).reshape(-1, 192, 108)[-1].astype(np.float32)
+    loop = np.abs(q[0] - ult).mean()
+    ok(loop < 6, "loop", f"diferença primeiro x último quadro {loop:.1f} (máx 6)")
+
+    # ---- capa: o primeiro quadro é a capa do vídeo (feed, perfil, Shorts)
+    from PIL import Image
+    tem_texto = bool(f.seek(0.0).textos)
+    claro = float(np.asarray(q[0], dtype=float).mean())
+    suf = "_horizontal" if FORMATO == "horizontal" else ""
+    falta = [n for n in [f"capa{suf}.png"] + (["thumb.jpg"] if FORMATO == "horizontal" else [])
+             if not os.path.exists(os.path.join(RAIZ, "render", n))]
+    det = f"texto de capa no 0 s: {'sim' if tem_texto else 'NÃO'}; brilho {claro:.0f} (mín 40)"
+    if FORMATO == "horizontal" and not falta:
+        th = os.path.join(RAIZ, "render", "thumb.jpg")
+        tam = Image.open(th).size
+        kb = os.path.getsize(th) / 1024
+        det += f"; thumb {tam[0]}x{tam[1]} {kb:.0f} KB"
+        if tam != (1280, 720) or kb >= 2048:
+            falta.append("thumb 1280x720 < 2 MB")
+    ok(tem_texto and claro >= 40 and not falta, "capa", det + (f"; falta: {falta}" if falta else ""))
+
+    # ---- zona segura (texto de interface)
+    fora = []
+    for t in np.arange(0, r.TE, 0.25):
+        for x0, y0, x1, y1 in f.seek(t).textos:
+            if x0 < SEGURA[0] - 4 or x1 > SEGURA[2] + 4 or y0 < SEGURA[1] - 4 or y1 > SEGURA[3] + 4:
+                fora.append(round(t, 2))
+                break
+    ok(not fora, "zona segura", f"todo texto dentro ({FORMATO} {W}x{H})" if not fora else f"texto fora em {fora[:6]}")
+
+    # ---- CTA
+    txt = [l["caption"].lower() for l in tl["lines"]]
+    meio = [c for c in txt[:-1] if "inscrev" in c or "segue" in c or "siga" in c]
+    ok(not meio, "sem pedir inscrição no meio", "ok" if not meio else f"achei: {meio}")
+    ult = tl["lines"][-1]["caption"]
+    pal = [w for w in ult.split() if w.isupper() and len(w) > 2]
+    ok(len(pal) == 1, "CTA de uma palavra", f"palavra do comentário: {pal}")
+
+    # ---- áudio
+    a = audio(v)
+    env = np.convolve(np.abs(a), np.ones(1600) / 1600, "same")
+    sil, maior = 0, 0
+    for x in env[::160]:
+        sil = sil + 1 if x < 10 ** (-50 / 20) else 0
+        maior = max(maior, sil)
+    ok(maior / 100 <= 1.0, "sem buraco de áudio", f"maior silêncio {maior / 100:.2f} s (máx 1)")
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import plataformas
+    vols, ruins = [], []
+    for pl in plataformas.lista(falas):
+        arq = plataformas.arquivo_video(RAIZ, pl)
+        alvo = plataformas.PLATAFORMAS[pl]["lufs"]
+        if not os.path.exists(arq):
+            ruins.append(f"{pl}: falta o vídeo (rode render.py)")
+            continue
+        L = lufs(arq)
+        vols.append(f"{pl} {L:.1f} (alvo {alvo:.0f})")
+        if abs(L - alvo) > 1.0:
+            ruins.append(f"{pl} {L:.1f} longe do alvo {alvo:.0f}")
+    ok(not ruins, "volume por plataforma", "; ".join(vols + ruins) + " LUFS")
+    narr = sum(l["end"] - l["start"] for l in tl["lines"]) / tl["duration"]
+    ok(narr > 0.6, "narração", f"voz em {narr * 100:.0f}% do tempo")
+
+    # ---- direção de voz
+    perfil = falas.get("ritmo", {})
+    lim = perfil.get("palavras_por_s_max", 3.3)
+    rapidas = [(l["id"], l["palavras_por_s"]) for l in tl["lines"] if l["palavras_por_s"] > lim and len(l["words"]) >= 4]
+    ok(not rapidas, "voz sem pressa", f"limite {lim} palavras/s" + ("" if not rapidas else f"; rápidas: {rapidas}"))
+    pausas = sum(1 for l in falas["linhas"] if "..." in l["fala"] or "[pause" in l["fala"])
+    ok(pausas >= len(falas["linhas"]) // 5, "respiros", f"{pausas} falas com pausa marcada")
+    wav = os.path.join(RAIZ, "voz", "voice.wav")
+    vz = audio(wav)
+    energia = []
+    for l in tl["lines"]:
+        s = vz[int(l["start"] * 16000):int(l["end"] * 16000)]
+        if len(s) > 1600:
+            fr = s[:len(s) // 800 * 800].reshape(-1, 800)
+            e = 20 * np.log10(np.sqrt((fr ** 2).mean(1)) + 1e-9)
+            energia.append(np.std(e[e > -45]) if np.any(e > -45) else 0)
+    var = float(np.median(energia)) if energia else 0
+    ok(var > 3.0, "voz não robótica", f"variação de energia {var:.1f} dB (mín 3; abaixo disso soa chapado)")
+
+    bons = sum(1 for c, *_ in res if c)
+    for c, n, d in res:
+        print(f"{'OK     ' if c else 'AJUSTAR'}  {n}: {d}")
+    print(f"\n{bons}/{len(res)} metas")
+    return 0 if bons == len(res) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

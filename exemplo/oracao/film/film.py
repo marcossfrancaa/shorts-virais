@@ -1,0 +1,78 @@
+"""film: seek(t) -> quadro pronto (cena + câmera + tremida + interface + legenda).
+
+O render pede o quadro de
+cada instante e o film monta. Depois do fim, volta a fita até o quadro 0
+(loop: quem assiste de novo nem percebe onde acabou).
+"""
+import json
+import math
+import os
+
+import ui
+from core import Tela, clamp, ease
+from shots import Roteiro
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REBOBINA = 0.55
+
+
+class Filme:
+    def __init__(self, timeline=None):
+        tl_json = json.load(open(timeline or os.path.join(RAIZ, "voz", "timeline.json"), encoding="utf-8"))
+        self.r = Roteiro(tl_json)
+        self.blocos = ui.blocos(tl_json)
+        self.TE = self.r.TE
+        self.DUR = self.TE + REBOBINA
+        # texto da capa (primeiro quadro): "capa" no falas.json; sem isso, o título do vídeo
+        falas = os.path.join(RAIZ, "falas.json")
+        cfg = json.load(open(falas, encoding="utf-8")) if os.path.exists(falas) else {}
+        self.capa = cfg.get("capa") or cfg.get("titulo", "")
+
+    def tremida(self, t):
+        dx = dy = 0.0
+        for t0, forca in self.r.HITS:
+            d = t - t0
+            if 0 <= d < 0.45:
+                a = 34 * forca * math.exp(-d * 9)
+                dx += a * math.sin(d * 70)
+                dy += a * 0.6 * math.cos(d * 55)
+        return dx, dy
+
+    def cena(self, t):
+        for c in self.r.cenas:
+            if c[0] <= t < c[1]:
+                return c
+        return self.r.cenas[-1]
+
+    def seek(self, t):
+        rebob = None
+        if t >= self.TE:                       # volta a fita até o começo
+            k = clamp((t - self.TE) / (REBOBINA - 0.05))
+            rebob = k
+            t = self.TE * (1 - ease.inOut(k))
+        tl = Tela()
+        t0, t1, mundo, camera = self.cena(t)
+        d = t - t0
+        cx, cy, z = camera(t, d)
+        dx, dy = self.tremida(t)
+        tl.cam(cx, cy, z, dx, dy)
+        mundo(tl, t, d)
+        tl.tela_fixa()
+        self.r.interface(tl, t)
+        ui.capa(tl, t, self.capa)            # na volta da fita ela reaparece: o loop fecha na capa
+        if rebob is None:
+            ui.legendas(tl, t, self.blocos)
+        if rebob is not None:
+            ui.rebobina(tl, rebob)
+        return tl
+
+    def quadro(self, t):
+        return self.seek(t).final()
+
+
+if __name__ == "__main__":
+    import sys
+    f = Filme()
+    t = float(sys.argv[1]) if len(sys.argv) > 1 else 1.0
+    f.quadro(t).save(f"/tmp/q_{t:.2f}.png")
+    print("ok", f.DUR)

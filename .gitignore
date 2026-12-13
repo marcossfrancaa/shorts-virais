@@ -1,0 +1,22 @@
+# segredos: NUNCA sobem
+amostras/
+*.m4a
+*.ogg
+*.flac
+*.opus
+.env
+*.env
+client_secret*.json
+token*.json
+credenciais/
+# gerados a cada vídeo
+**/voz/
+**/audio/
+**/render/
+*.mp4
+*.wav
+*.mp3
+modelos/
+__pycache__/
+*.pyc
+pesquisa/

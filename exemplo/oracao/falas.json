@@ -1,0 +1,230 @@
+{
+ "titulo": "E se você orasse antes de pegar o celular?",
+ "capa": "Ore antes do celular",
+  "tela": "vertical",
+ "plataformas": [
+  "tiktok",
+  "youtube",
+  "instagram"
+ ],
+ "nicho": "oracao",
+ "perfil_de_voz": "narrador caloroso, perto de quem ouve, com um sorriso na voz; calmo e íntimo nas partes de oração; nunca gritado, nunca apressado",
+ "vozes": {
+  "narr": {
+   "motor": "eleven",
+   "voice_id_env": "ELEVENLABS_VOICE_ID",
+   "modelo": "eleven_v3",
+   "ajustes": {
+    "stability": 0.5,
+    "similarity_boost": 0.85,
+    "style": 0.35,
+    "use_speaker_boost": true,
+    "speed": 0.95
+   },
+   "reserva": {
+    "motor": "kokoro",
+    "voz": "pm_santa",
+    "velocidade": 0.95
+   }
+  },
+  "voce": {
+   "motor": "kokoro",
+   "voz": "pm_alex",
+   "velocidade": 1.0
+  },
+  "chefe": {
+   "motor": "kokoro",
+   "voz": "pm_santa",
+   "velocidade": 0.92,
+   "tom": -3
+  }
+ },
+ "linhas": [
+  {
+   "id": 1,
+   "quem": "narr",
+   "fala": "[warm, curious] E se você orasse... antes de pegar o celular?",
+   "legenda": "E se você orasse antes de pegar o CELULAR?",
+   "pausa": 0.0
+  },
+  {
+   "id": 2,
+   "quem": "voce",
+   "fala": "Hoje... Deus vem primeiro.",
+   "legenda": "Hoje DEUS vem primeiro",
+   "pausa": 0.3
+  },
+  {
+   "id": 20,
+   "quem": "narr",
+   "fala": "[warm, inviting] Uma regra só, por cinco dias: primeiro Deus... depois o resto.",
+   "legenda": "Uma regra só por 5 dias: primeiro DEUS, depois o resto",
+   "pausa": 0.3
+  },
+  {
+   "id": 3,
+   "quem": "narr",
+   "fala": "[lively] Dia um!",
+   "legenda": "",
+   "pausa": 0.35
+  },
+  {
+   "id": 4,
+   "quem": "narr",
+   "fala": "[storytelling] O celular vibra trinta vezes... [softly] e você ora um minuto.",
+   "legenda": "O celular vibra 30 vezes, e você ORA um minuto",
+   "pausa": 0.2
+  },
+  {
+   "id": 5,
+   "quem": "voce",
+   "fala": "Amém.",
+   "legenda": "Amém",
+   "pausa": 0.25,
+   "cores": {
+    "AMÉM": "#ffd23f"
+   }
+  },
+  {
+   "id": 21,
+   "quem": "narr",
+   "fala": "[softly] Trinta notificações esperando... [warm] e nenhuma é mais importante.",
+   "legenda": "30 notificações esperando, e nenhuma é mais IMPORTANTE",
+   "pausa": 0.25
+  },
+  {
+   "id": 6,
+   "quem": "narr",
+   "fala": "[lively] Dia dois!",
+   "legenda": "",
+   "pausa": 0.35
+  },
+  {
+   "id": 7,
+   "quem": "narr",
+   "fala": "[storytelling] O chefe grita no trabalho... [calm] e você responde com calma.",
+   "legenda": "O CHEFE grita no trabalho, e você responde com CALMA",
+   "pausa": 0.2
+  },
+  {
+   "id": 8,
+   "quem": "chefe",
+   "fala": "Ué?!",
+   "legenda": "UÉ?!",
+   "pausa": 0.2
+  },
+  {
+   "id": 9,
+   "quem": "narr",
+   "fala": "[lively] Dia três!",
+   "legenda": "",
+   "pausa": 0.35
+  },
+  {
+   "id": 10,
+   "quem": "narr",
+   "fala": "[serious] Chega uma conta enorme... [softly, trusting] e você entrega nas mãos de Deus.",
+   "legenda": "Chega uma CONTA enorme, e você entrega nas mãos de DEUS",
+   "pausa": 0.2
+  },
+  {
+   "id": 23,
+   "quem": "narr",
+   "fala": "[lively] Dia quatro!",
+   "legenda": "",
+   "pausa": 0.35
+  },
+  {
+   "id": 24,
+   "quem": "narr",
+   "fala": "[storytelling] Bate o cansaço no meio da tarde... [softly] e você para e ora de novo.",
+   "legenda": "Bate o CANSAÇO no meio da tarde, e você para e ORA de novo",
+   "pausa": 0.2,
+   "velocidade": 0.82
+  },
+  {
+   "id": 25,
+   "quem": "voce",
+   "fala": "Senhor, me dá força.",
+   "legenda": "Senhor, me dá FORÇA",
+   "pausa": 0.25
+  },
+  {
+   "id": 11,
+   "quem": "narr",
+   "fala": "[excited] Dia cinco!",
+   "legenda": "",
+   "pausa": 0.35
+  },
+  {
+   "id": 12,
+   "quem": "narr",
+   "fala": "[warm] Você já nem corre pro celular. [softly] Agora ele é que espera você terminar de orar.",
+   "legenda": "Você já nem corre pro celular. Agora ELE espera você orar",
+   "pausa": 0.2
+  },
+  {
+   "id": 13,
+   "quem": "narr",
+   "fala": "[suspense, slower] E aí... o telefone toca.",
+   "legenda": "E aí... o telefone TOCA",
+   "pausa": 0.25
+  },
+  {
+   "id": 14,
+   "quem": "chefe",
+   "fala": "Parabéns, você foi promovido!",
+   "legenda": "Parabéns, você foi PROMOVIDO!",
+   "pausa": 0.2
+  },
+  {
+   "id": 15,
+   "quem": "voce",
+   "fala": "Obrigado, Senhor!",
+   "legenda": "Obrigado, SENHOR!",
+   "pausa": 0.2
+  },
+  {
+   "id": 26,
+   "quem": "narr",
+   "fala": "[emotional, warm] Cinco dias... cinco minutos com Deus... e tudo mudou.",
+   "legenda": "5 dias, 5 minutos com DEUS, e tudo MUDOU",
+   "pausa": 0.3
+  },
+  {
+   "id": 16,
+   "quem": "narr",
+   "fala": "[playful] E o celular?",
+   "legenda": "E o celular?",
+   "pausa": 0.45
+  },
+  {
+   "id": 17,
+   "quem": "narr",
+   "fala": "[amused, warm] Até ele aprendeu a orar.",
+   "legenda": "Até ele aprendeu a ORAR",
+   "pausa": 0.15
+  },
+  {
+   "id": 18,
+   "quem": "voce",
+   "fala": "Pera... o quê?",
+   "legenda": "Pera... o quê?",
+   "pausa": 0.3
+  },
+  {
+   "id": 19,
+   "quem": "narr",
+   "fala": "[warm, inviting] Se você também vai orar primeiro... comenta amém.",
+   "legenda": "Se você também vai orar primeiro, comenta AMÉM",
+   "pausa": 0.3,
+   "cores": {
+    "AMÉM": "#ffd23f"
+   }
+  }
+ ],
+ "ritmo": {
+  "palavras_por_s_max": 3.3,
+  "nota": "oração: fala calma, com respiro; acima de 3,3 palavras/s soa apressado"
+ }
+}

@@ -1,0 +1,10 @@
+numpy
+pillow
+soundfile
+kokoro-onnx
+# opcionais: métricas e pesquisa pela API do YouTube
+# google-api-python-client
+# google-auth-oauthlib
+# chatterbox-tts            (voz clonada grátis no PC; Python 3.10 ou 3.11, ~4 GB)
+# yt-dlp                    (baixa o áudio de um link pra tirar a amostra da voz)
+# demucs                    (separa a voz da música na amostra)
