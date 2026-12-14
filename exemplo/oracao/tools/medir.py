@@ -10,6 +10,7 @@ Metas (vêm dos vídeos que deram certo e das regras do YouTube/TikTok):
     deitado: 5% de margem): nada embaixo (nome, descrição, título do Shorts), nada na coluna dos botões
   - nenhum texto em cima do rosto de um boneco; legenda nunca menor que o mínimo (some no celular)
   - nada de "se inscreva" no meio; CTA de uma palavra só no fim
+  - convite curto pra seguir/se inscrever na tela só perto do fim (Short: some antes da emenda do loop)
   - narração do começo ao fim, voz 15 dB acima do resto, volume no padrão de cada plataforma, sem buraco de silêncio > 1 s
   - voz: não apressada (palavras/s dentro do limite do nicho), com respiros, sem fala robótica (energia variando)
 
@@ -193,6 +194,24 @@ def main():
         ult = tl["lines"][-1]["caption"]
         pal = [w for w in ult.split() if w.isupper() and len(w) > 2]
         ok(len(pal) == 1, "CTA de uma palavra", f"palavra do comentário: {pal}")
+
+    # ---- convite pra seguir/se inscrever na tela: só perto do fim (regra geral, Short e longo)
+    if f.convite is None:
+        ok(True, "convite pra seguir", "desligado no falas.json (\"inscricao\": false); anote o motivo")
+    else:
+        fim_fala = tl["lines"][-1]["end"]
+        limite = (fim_fala - 30) if longo else 0.7 * r.TE
+        vistos = [round(t, 2) for t in np.arange(0, r.TE, 0.1) if f.seek(t).convite]
+        cedo = [t for t in vistos if t < limite]
+        prob = []
+        if not vistos:
+            prob.append("não aparece (veja ui.inscreva e o \"inscricao\" do falas.json)")
+        if cedo:
+            prob.append(f"aparece cedo em {cedo[:4]} s (só depois de {limite:.0f} s)")
+        if not longo and vistos and max(vistos) > r.TE - 0.15:
+            prob.append("ainda na tela na emenda do loop")
+        ok(not prob, "convite pra seguir", "; ".join(prob) if prob else
+           f"\"{f.convite['texto']}\" de {vistos[0]:.1f} a {vistos[-1]:.1f} s, perto do fim")
 
     # ---- áudio
     a = audio(v)

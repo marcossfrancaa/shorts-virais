@@ -2,6 +2,9 @@
 
 A versão é a data (ano.mês.dia). Antes de cada vídeo, rode `python atualizar.py`: ele compara com o GitHub e mostra o que mudou aqui.
 
+## 2026.12.14.8
+- **Convite curto pra seguir/se inscrever perto do fim (todo vídeo):** o motor desenha sozinho uma pílula vermelha com sininho no alto da zona segura (`ui.inscreva`), com o texto pela língua do roteiro ("SIGA PRA MAIS", "FOLLOW FOR MORE"; no vídeo longo "INSCREVA-SE", "SUBSCRIBE"). No Short entra nos últimos ~3 s e some antes da emenda, então o loop continua fechando na capa; no longo entra uns 5 s antes da última fala acabar e fica ~6 s, antes da tela final. Texto comprido diminui pra caber na zona segura. `"inscricao"` no `falas.json` muda o texto, a hora e a altura, ou desliga. O `medir.py` ganhou a meta "convite pra seguir" (aparece, só perto do fim, nunca na emenda). Continua valendo: nada de pedir inscrição no meio.
+
 ## 2026.12.14.7
 - **Fala rápida demais regravada sozinha:** no Kokoro, o `voice.py` mede as palavras por segundo de cada fala e, se passar do limite do `ritmo.palavras_por_s_max` (o mesmo que o `medir.py` confere), grava de novo mais devagar (até 3 tentativas, nunca abaixo de 0,6). Antes a fala passava e só o `medir.py` reprovava depois do render. Nos outros motores, ajuste `velocidade` ou o texto da fala.
 

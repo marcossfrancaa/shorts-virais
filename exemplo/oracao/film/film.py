@@ -45,6 +45,9 @@ class Filme:
         self.DUR = self.TE + (0.0 if self.longo else REBOBINA)
         # texto da capa (primeiro quadro): "capa" no falas.json; sem isso, o título do vídeo
         self.capa = cfg.get("capa") or cfg.get("titulo", "")
+        # convite curto pra seguir/se inscrever perto do fim (regra geral, Short e longo); veja ui.convite_cfg
+        fim_fala = tl_json["lines"][-1]["end"] if tl_json.get("lines") else self.TE
+        self.convite = ui.convite_cfg(cfg, self.longo, self.TE, fim_fala)
 
     def tremida(self, t):
         dx = dy = 0.0
@@ -84,6 +87,7 @@ class Filme:
         if not self.longo:
             ui.capa(tl, t, self.capa)            # na volta da fita ela reaparece: o loop fecha na capa
         if rebob is None:
+            ui.inscreva(tl, t, self.convite)     # some antes da emenda: não aparece na volta da fita
             ui.legendas(tl, t, self.blocos)
         if rebob is not None:
             ui.rebobina(tl, rebob)

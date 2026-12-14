@@ -18,7 +18,7 @@ Serve pra qualquer canal que queira horas de exibição (o YouTube pede 4.000 ho
 3. **Capítulos** (3 a 6), com cartão na tela (`ui.capitulo`) e o mesmo nome na descrição do YouTube. O primeiro em 0:00, cada um com 10 s ou mais. Vão em `CAPITULOS = [(t, "nome"), ...]`; o `render.py` grava `render/capitulos.txt` pronto pra colar na descrição.
 4. **Uma virada a cada 60 a 90 s** (alguém some, algo quebra, uma descoberta, um susto, uma piada). Vão em `VIRADAS = [t, ...]`; o `medir.py` reprova se duas ficam a mais de 90 s.
 5. **Algo novo na tela a cada 20 a 40 s** no mínimo (troca de cena, gesto, efeito), e nada parado mais de 4 s.
-6. **Final emocional** que responde a pergunta do começo, e o convite (comentário ou inscrição) **só nos últimos 30 s**. Nada de pedir inscrição no meio.
+6. **Final emocional** que responde a pergunta do começo, e o convite (comentário ou inscrição) **só nos últimos 30 s**. Nada de pedir inscrição no meio. O convite de inscrição na tela (pílula com sininho, "SUBSCRIBE"/"INSCREVA-SE") entra sozinho uns 5 s antes da última fala acabar e fica ~6 s; `"inscricao"` no `falas.json` muda ou desliga.
 7. **Tela final de 10 a 22 s** depois da última fala, pros elementos finais do YouTube (vídeo seguinte e inscrever).
 
 Meta de retenção de um vídeo de 5 a 10 min: 40 a 50% de duração média. Se a curva cai num ponto, a virada daquele trecho demorou.
@@ -31,7 +31,7 @@ Meta de retenção de um vídeo de 5 a 10 min: 40 a 50% de duração média. Se 
 - A câmera nunca para: use câmeras que andam devagar (zoom ou pan leve) mesmo em cena calma.
 
 ## Conferências extras do `medir.py` no longo
-duração na faixa, eventos sem buraco maior que `intervalo_max`, nada parado mais de 4 s, tela final de 10 a 22 s, estrutura (capítulos, viradas, pergunta), capa clara, convite só no fim, sem borda preta. Tudo tem que dar OK antes de postar, como no Short.
+duração na faixa, eventos sem buraco maior que `intervalo_max`, nada parado mais de 4 s, tela final de 10 a 22 s, estrutura (capítulos, viradas, pergunta), capa clara, convite só no fim (fala e pílula de inscrição), sem borda preta. Tudo tem que dar OK antes de postar, como no Short.
 
 ## Postagem
 - Título com a palavra que as pessoas buscam no nicho (no longo pesa mais que no Short) + a curiosidade. 3 títulos com nota, como sempre.

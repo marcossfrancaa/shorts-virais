@@ -1,5 +1,5 @@
 """ui: legendas palavra por palavra, cartão de DIA, contador no alto, avisos,
-notificações, confete, poof, chamada final e o efeito de voltar a fita.
+notificações, confete, poof, chamada final, convite pra seguir/se inscrever e o efeito de voltar a fita.
 
 Tudo em coordenadas de TELA (sem câmera). Zona segura (vale pro TikTok e pro Shorts juntos):
 x 120..900 (a direita tem os botões) e y 240..1420 (embaixo ficam nome, descrição e título).
@@ -355,6 +355,74 @@ def rebobina(tl, k):
     for y in range(-600, 2520, 24):
         tl.retangulo(-1500, y, 2600, y + 8, (0, 0, 0, int(70 * a)))
     tl.texto("<<", 200, 420, 90 * a, (255, 255, 255), lw=10, registrar=False)
+
+
+# ------------------------------------------------------------------ convite pra seguir / se inscrever
+# Regra geral (Short e vídeo longo): um convite curto perto do fim, nunca no meio.
+# Short: entra nos últimos ~3 s e some antes da emenda do loop (o último quadro continua igual à capa).
+# Longo: entra uns 5 s antes da última fala acabar e fica ~6 s (dentro dos últimos 30 s).
+# Texto padrão pela "lingua" do falas.json; "inscricao": {"texto": ..., "inicio": s, "y": ...} muda,
+# "inscricao": false desliga (só com motivo anotado).
+CONVITE_TEXTO = {
+    "curto": {"pt": "SIGA PRA MAIS", "en": "FOLLOW FOR MORE", "es": "SÍGUENOS PARA MÁS"},
+    "longo": {"pt": "INSCREVA-SE", "en": "SUBSCRIBE", "es": "SUSCRÍBETE"},
+}
+
+
+def convite_cfg(cfg, longo, TE, fim_fala):
+    """Quando e o que o convite mostra. Devolve None se desligado."""
+    c = cfg.get("inscricao", True)
+    if c is False:
+        return None
+    c = c if isinstance(c, dict) else {}
+    lingua = (cfg.get("lingua") or "pt").lower()[:2]
+    tipo = "longo" if longo else "curto"
+    texto = c.get("texto") or CONVITE_TEXTO[tipo].get(lingua) or CONVITE_TEXTO[tipo]["en"]
+    if longo:
+        t0 = max(TE - 28.0, fim_fala - 5.0)
+        t1 = min(TE, t0 + 6.0)
+    else:
+        t0 = max(0.75 * TE, TE - 3.2)
+        t1 = TE                      # fim = emenda do loop: encolhe e some antes dela
+    if "inicio" in c:                # segundos antes do fim (TE) em que o convite entra
+        t0 = max(0.0, TE - float(c["inicio"]))
+    return {"texto": texto.upper(), "t0": t0, "t1": t1, "y": c.get("y")}
+
+
+def inscreva(tl, t, conv):
+    """Pílula vermelha com sininho e o convite ("SIGA PRA MAIS", "SUBSCRIBE"...), no alto da zona
+    segura (o meio é dos rostos; embaixo e na direita fica a interface do app). Entra com pop,
+    o sino balança, e encolhe antes de conv["t1"]."""
+    if not conv:
+        return
+    t0, t1 = conv["t0"], conv["t1"]
+    k = pop_in(t, t0, 0.35) * (1 - ease.inQ(clamp((t - (t1 - 0.45)) / 0.3)))
+    if k <= 0.01 or t >= t1:
+        return
+    tl.convite = True                  # o medir.py confere quando ele aparece
+    if FORMATO == "horizontal":
+        cx, cy, tam, h = 540, conv["y"] or 400, 70, 128
+    else:
+        cx, cy, tam, h = 510, conv["y"] or 300, 54, 96
+    larg = tl.largura(conv["texto"], tam)
+    maxw = 1700 if FORMATO == "horizontal" else 760     # texto comprido diminui pra caber na zona segura
+    if larg + h * 1.35 > maxw:
+        f = (maxw - h * 1.35) / larg
+        tam, larg = tam * f, larg * f
+    w = (larg + h * 1.35) * k
+    hk = h * k
+    x0 = cx - w / 2
+    tl.caixa(x0, cy - hk / 2, w, hk, hk / 2, (235, 38, 38), (190, 20, 30), 10)
+    # sininho na esquerda, balançando
+    bx, by = x0 + hk * 0.62, cy
+    bal = 7 * k * math.sin((t - t0) * 16) * math.exp(-max(0.0, t - t0 - 0.3) * 2.5)
+    s = hk / 96
+    tl.forma(rr_pts(bx - 17 * s + bal, by - 24 * s, 34 * s, 38 * s, 15 * s), (255, 255, 255), None, 0)
+    tl.caixa(bx - 25 * s + bal, by + 8 * s, 50 * s, 10 * s, 5 * s, (255, 255, 255), None, 0)
+    tl.circulo(bx + bal * 1.6, by + 24 * s, 6 * s, (255, 255, 255), None, 0)
+    tl.circulo(bx + bal * 0.5, by - 27 * s, 5 * s, (255, 255, 255), None, 0)
+    pulso = 1 + 0.04 * math.sin((t - t0) * 8)
+    tl.texto(conv["texto"], x0 + hk * 1.12 + larg * k / 2, cy + 3 * k, tam * k * pulso, (255, 255, 255), lw=8)
 
 
 # ------------------------------------------------------------------ vídeo longo: capítulo e lembrança

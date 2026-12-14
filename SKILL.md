@@ -63,12 +63,13 @@ O que vale em todo formato (o padrão de qualidade):
 2. **Promessa** clara do que vem se continuar assistindo.
 3. **Partes curtas** com marco visual em cada uma (cartão, título, item da lista, dia), algo novo a cada 2-3 s.
 4. **Virada ou pico** perto do fim (o resultado, a revelação, o melhor item).
-5. **CTA de uma palavra** no comentário e volta pro primeiro quadro (loop).
+5. **CTA de uma palavra** no comentário, **convite curto pra seguir** na tela perto do fim e volta pro primeiro quadro (loop).
 Varie formato, gancho, título e CTA entre os vídeos do mesmo canal.
 
 Regras que vêm dos vídeos que deram certo:
 - **Duração: 20 a 40 s por padrão.** Nos dados de Shorts, vídeo curto com conflito logo no começo segura mais gente que 1 minuto com abertura lenta. O `medir.py` reprova fora da faixa. Só passe disso quando o formato pedir (oração completa, tutorial, desafio de muitos dias) ou a pesquisa mostrar que os vencedores do tema são longos: aí declare `"duracao": [min, max]` no `falas.json` e anote o motivo. Se a voz sair longa, corte partes e palavras; se sair curta, acrescente uma virada. Nunca acelere a voz pra caber.
 - **Não pedir inscrição no meio** (a retenção caiu ali). Só o CTA de uma palavra no fim.
+- **Convite curto pra seguir/se inscrever perto do fim (todo vídeo, Short e longo):** uma pílula vermelha com sininho no alto da zona segura ("SIGA PRA MAIS", "FOLLOW FOR MORE", "SÍGUENOS PARA MÁS" pela `"lingua"`; no longo "INSCREVA-SE", "SUBSCRIBE", "SUSCRÍBETE"). O motor (`ui.inscreva`) desenha sozinho: no Short entra nos últimos ~3 s e some antes da emenda, então o loop continua fechando na capa; no longo entra uns 5 s antes da última fala acabar e fica ~6 s (dentro dos últimos 30 s, antes da tela final). Só na tela, sem fala pedindo inscrição. `"inscricao": {"texto": "...", "inicio": s, "y": ...}` no `falas.json` muda o texto, quantos segundos antes do fim ele entra ou a altura (se bater em outro cartão); `"inscricao": false` desliga, só com motivo anotado. O `medir.py` confere ("convite pra seguir"): aparece, só perto do fim, e nunca na emenda do loop.
 - **13+ eventos a cada 10 s** (corte, cartão, pop, tremida, troca de legenda, efeito).
 - Nada parado mais de 2,5 s.
 - **Legenda sempre inteira dentro da tela**: 1 a 3 palavras por vez (nunca a frase toda numa linha), centrada, longe das bordas. Em pé: um pouco abaixo do meio, dentro da zona segura. Deitado: embaixo, no centro, com 5% de margem em volta. O `ui.legendas` já faz isso; **se for montar o vídeo com outro código, siga as mesmas regras** e confira olhando os quadros.
@@ -79,7 +80,7 @@ Regras que vêm dos vídeos que deram certo:
 - **Medir 100% antes de entregar:** com qualquer AJUSTAR, corrija e renderize de novo. Nunca entregue nem poste vídeo que não passou em todas as metas.
 
 ## Vídeo longo (quando pedirem vídeo longo, de vários minutos ou pra horas de exibição)
-Mesmo motor, deitado, com `"formato": "longo"` no `falas.json`. Regras em `referencias/video-longo.md`: os primeiros 10 s mostram um pedaço do fim; uma pergunta feita no começo só é respondida depois de 70% do vídeo; 3 a 6 capítulos com cartão na tela e na descrição; uma virada a cada 60-90 s; nada parado mais de 4 s; convite só nos últimos 30 s; tela final de 10-22 s. O `medir.py` confere tudo isso. Roteiro longo: ~2,3 a 2,6 palavras por segundo de vídeo.
+Mesmo motor, deitado, com `"formato": "longo"` no `falas.json`. Regras em `referencias/video-longo.md`: os primeiros 10 s mostram um pedaço do fim; uma pergunta feita no começo só é respondida depois de 70% do vídeo; 3 a 6 capítulos com cartão na tela e na descrição; uma virada a cada 60-90 s; nada parado mais de 4 s; convite só nos últimos 30 s (o convite de inscrição na tela entra sozinho perto da última fala); tela final de 10-22 s. O `medir.py` confere tudo isso. Roteiro longo: ~2,3 a 2,6 palavras por segundo de vídeo.
 
 ## Passo 3: voz com a emoção do nicho
 Leia `referencias/vozes.md` e escolha o **perfil de voz do nicho** (tom, ritmo, pausas, energia).
@@ -104,7 +105,7 @@ Confira com `python tools/shot.py` (folha com a CAPA no 0 s + 15 quadros) e **ol
 ```
 python tools/sound.py     # efeitos + trilha feitos em código, voz 15 dB acima, volume no padrão de cada plataforma
 python tools/render.py    # render/video_<plataforma>.mp4 (master: 1080x1920, 60 fps) + capa.png; --rapido (15 fps) só pra conferir, nunca pra postar
-python tools/medir.py     # metas: duração, eventos, movimento, loop, zona segura, CTA, volume, metadados, voz
+python tools/medir.py     # metas: duração, eventos, movimento, loop, zona segura, CTA, convite pra seguir, volume, metadados, voz
 ```
 Pros dois formatos: rode `render.py` e `medir.py` de novo com `TELA=horizontal` na frente (sai `video_<plataforma>_horizontal.mp4`, `capa_horizontal.png` e `thumb.jpg`).
 

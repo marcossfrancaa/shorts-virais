@@ -218,6 +218,7 @@ class Tela:
         self.textos = []   # caixas de texto de interface (o medir.py confere a zona segura)
         self.rostos = []   # caixas dos rostos dos bonecos (o medir.py confere que nenhum texto cobre)
         self.leg_tam = []  # tamanho da legenda em pixels de tela (o medir.py confere o mínimo)
+        self.convite = False  # o convite pra seguir/se inscrever foi desenhado neste quadro (ui.inscreva)
 
     # câmera: (cx, cy) do mundo vai pro centro da tela, com zoom z e tremida
     def cam(self, cx, cy, z, dx=0.0, dy=0.0, rot=0.0):
