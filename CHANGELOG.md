@@ -2,6 +2,9 @@
 
 A versão é a data (ano.mês.dia). Antes de cada vídeo, rode `python atualizar.py`: ele compara com o GitHub e mostra o que mudou aqui.
 
+## 2026.12.14.4
+- **Palavra buscada em todo título:** todo título leva pelo menos uma palavra que as pessoas buscam no nicho (da pesquisa de antes de gravar) junto com o gancho de situação + reação. Nos Shorts o gancho continua mais importante; em vídeo longo a palavra buscada pesa mais. Entrou na nota de 0 a 10: título sem palavra buscada vale no máximo 6 e perde pra um que tenha.
+
 ## 2026.12.14.3
 - **Tema pelo que está em alta, antes de gravar:** todo vídeo começa levantando as palavras e os Shorts em alta no nicho (com o vidIQ, se estiver conectado; sem ele, busca do YouTube, `seo.py` e web) e escolhe o tema por elas. Regra no Passo 1 e em `pesquisa-outliers.md`.
 - **3 títulos com nota:** antes de escolher, a skill faz 3 títulos com ideia de capa e dá nota de 0 a 10 (busca, curiosidade, clareza, verdade e variação); entrega o vencedor com a nota e o motivo, e os outros dois pra teste. Regra no Passo 6 e em `postagem-seo.md`.

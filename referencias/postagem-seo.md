@@ -18,7 +18,7 @@ Faça isto **a cada vídeo**, antes de entregar. Nada de título, tag ou hashtag
 
 ### 3 títulos com nota (todo vídeo)
 Escreva 3 títulos em moldes diferentes, cada um com uma ideia de capa (3 a 6 palavras + o que a imagem mostra), e dê nota de 0 a 10 somando:
-- **Busca (0-3):** a palavra-chave em alta está no começo?
+- **Busca (0-3):** tem pelo menos uma palavra que as pessoas buscam no nicho (da pesquisa de antes de gravar), de preferência no começo? Sem nenhuma, o título vale no máximo 6 e não pode ser o escolhido se outro tiver. Em vídeo longo, esse item vale o dobro (0-6) e a nota final é sobre 13.
 - **Curiosidade (0-3):** dá vontade de clicar sem entregar o final? Situação + reação conta aqui.
 - **Clareza (0-2):** dá pra entender em 1 segundo, com até 70 caracteres?
 - **Verdade e variação (0-2):** o vídeo entrega o que promete e o molde não repete os últimos vídeos do canal?
