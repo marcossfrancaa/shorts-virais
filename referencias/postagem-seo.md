@@ -16,6 +16,14 @@ Faça isto **a cada vídeo**, antes de entregar. Nada de título, tag ou hashtag
 - YouTube: título com SEO. TikTok/Instagram: a primeira linha da legenda faz o papel do título (eles também são busca).
 - Gancho curto **+ o termo que as pessoas buscam pra esse formato**, no mesmo título. Ex.: "3 Guys. 1 Locked Door. 🚪 Funny Animated Story", "Ore isso antes de dormir 🙏 Oração da noite". Só o gancho não é achado na busca; só o termo não dá vontade de clicar.
 
+### 3 títulos com nota (todo vídeo)
+Escreva 3 títulos em moldes diferentes, cada um com uma ideia de capa (3 a 6 palavras + o que a imagem mostra), e dê nota de 0 a 10 somando:
+- **Busca (0-3):** a palavra-chave em alta está no começo?
+- **Curiosidade (0-3):** dá vontade de clicar sem entregar o final? Situação + reação conta aqui.
+- **Clareza (0-2):** dá pra entender em 1 segundo, com até 70 caracteres?
+- **Verdade e variação (0-2):** o vídeo entrega o que promete e o molde não repete os últimos vídeos do canal?
+Com o vidIQ conectado, compare também com a nota de título dele. Entregue o vencedor com a nota e uma frase de motivo, e os outros dois abaixo (servem de teste A/B quando a plataforma deixar).
+
 ## 3. Descrição (YouTube)
 - **1ª linha** (é o que aparece antes do "mais"): palavra-chave principal + gancho, numa frase natural.
 - 2 a 4 frases contando o vídeo com as variações da pesquisa, sem encher de palavra-chave.

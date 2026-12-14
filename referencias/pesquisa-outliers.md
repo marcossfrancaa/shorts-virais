@@ -2,6 +2,12 @@
 
 **Outlier** = vídeo com views muito acima do tamanho do canal (5x os inscritos ou mais). Ele prova que a ESTRUTURA funcionou, não o canal grande.
 
+## Antes de tudo: o que está em alta agora (todo vídeo)
+O tema do vídeo sai do que está subindo no nicho, não de palpite.
+- **Com vidIQ conectado:** pesquisa de palavras-chave do nicho (volume, concorrência, se está subindo) e vídeos em alta/outliers do nicho dos últimos dias.
+- **Sem vidIQ:** autocompletar da busca do YouTube e do TikTok, filtro Shorts + "esta semana" ordenado por visualizações, `python tools/seo.py "termo"` e uma busca na web pelo assunto do momento no nicho.
+- Anote 3 a 5 palavras ou assuntos em alta, escolha o tema que junta uma delas com uma estrutura vencedora (abaixo) e registre no `historico-<canal>.md` de onde veio.
+
 ## Onde procurar
 - **EUA primeiro** (a tendência chega lá antes): termos em inglês do nicho + "shorts". Ex.: oração = "prayer", "pray before", "God told me", "what if you prayed"; finanças = "what if you saved"; curiosidades = "what happens if".
 - **Brasil** depois: os mesmos temas em português, pra ver o que já chegou e o que ainda não tem.

@@ -2,6 +2,10 @@
 
 A versão é a data (ano.mês.dia). Antes de cada vídeo, rode `python atualizar.py`: ele compara com o GitHub e mostra o que mudou aqui.
 
+## 2026.12.14.3
+- **Tema pelo que está em alta, antes de gravar:** todo vídeo começa levantando as palavras e os Shorts em alta no nicho (com o vidIQ, se estiver conectado; sem ele, busca do YouTube, `seo.py` e web) e escolhe o tema por elas. Regra no Passo 1 e em `pesquisa-outliers.md`.
+- **3 títulos com nota:** antes de escolher, a skill faz 3 títulos com ideia de capa e dá nota de 0 a 10 (busca, curiosidade, clareza, verdade e variação); entrega o vencedor com a nota e o motivo, e os outros dois pra teste. Regra no Passo 6 e em `postagem-seo.md`.
+
 ## 2026.12.14.2
 - **Conflito no primeiro segundo:** o quadro 0 já mostra a confusão ou a ação acontecendo, sem apresentação, nome de personagem nem cartão de título. Nos dados de Shorts, quase metade das pessoas desliza antes de entender a situação quando a abertura é lenta. Regra no SKILL.md, no `formatos.md` e na leitura de métricas ("continuaram assistindo" abaixo de ~70% = trocar o primeiro segundo).
 - **Duração padrão 20 a 40 s** (antes 1 minuto). O `medir.py` confere a faixa nova; um vídeo que precisa ser mais longo declara `"duracao": [min, max]` no `falas.json` (o exemplo de oração declara 57-63 s).
