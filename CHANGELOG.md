@@ -2,6 +2,9 @@
 
 A versão é a data (ano.mês.dia). Antes de cada vídeo, rode `python atualizar.py`: ele compara com o GitHub e mostra o que mudou aqui.
 
+## 2026.12.14.5
+- **Câmera sempre dentro do cenário:** nova meta "sem borda preta" no `medir.py`: reprova quando algum quadro mostra faixa preta lisa numa borda (a câmera passou do fim do set, ex. câmera baixa demais pra mostrar alguém caído no chão). Regra no SKILL.md.
+
 ## 2026.12.14.4
 - **Palavra buscada em todo título:** todo título leva pelo menos uma palavra que as pessoas buscam no nicho (da pesquisa de antes de gravar) junto com o gancho de situação + reação. Nos Shorts o gancho continua mais importante; em vídeo longo a palavra buscada pesa mais. Entrou na nota de 0 a 10: título sem palavra buscada vale no máximo 6 e perde pra um que tenha.
 

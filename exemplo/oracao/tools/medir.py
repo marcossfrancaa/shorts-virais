@@ -88,6 +88,16 @@ def main():
         parado = parado + 1 if m < 0.6 else 0
         maior = max(maior, parado)
     ok(maior / 10 <= 2.5, "movimento", f"maior trecho parado {maior / 10:.1f} s (máx 2,5)")
+    # câmera passou da borda do cenário: faixa preta lisa num canto do quadro (o set acabou)
+    borda = []
+    for i, f_ in enumerate(q):
+        b_ = max(2, int(min(f_.shape) * 0.02))
+        for faixa in (f_[:b_], f_[-b_:], f_[:, :b_], f_[:, -b_:]):
+            if faixa.max() < 8:
+                borda.append(round(i / 10, 1))
+                break
+    ok(not borda, "sem borda preta", "a câmera nunca mostra fora do cenário" if not borda
+       else f"fora do cenário em {borda[:6]} s (aproxime o zoom ou traga a câmera pra dentro do set)")
     q0 = quadro_ponta(v)
     loop = np.abs(q0 - quadro_ponta(v, fim=True)).mean()
     ok(loop < 6, "loop", f"diferença primeiro x último quadro {loop:.1f} (máx 6)")
