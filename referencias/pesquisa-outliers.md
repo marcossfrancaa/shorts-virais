@@ -20,6 +20,6 @@
 | segunda virada | o detalhe que faz rever ("Pera... o quê?") |
 | final | volta pro começo (loop) |
 | CTA | uma palavra no comentário |
-| duração e ritmo | duração do viral (a nossa é sempre 1 minuto), quantos cortes em 10 s |
+| duração e ritmo | duração do viral (a nossa é 20 a 40 s por padrão; só passe disso se os vencedores do tema forem longos), quantos cortes em 10 s |
 
 Depois escolha a estrutura que mais se repete entre os vencedores e escreva uma situação NOVA nela. Nunca copie texto, desenho, personagem ou música.

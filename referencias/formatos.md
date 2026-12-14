@@ -1,6 +1,6 @@
 # Formatos de Short
 
-O formato é escolhido **pelo pedido da pessoa e pela pesquisa de outliers** do nicho. O padrão de qualidade (gancho em 0-2 s, 1 minuto, algo novo a cada 2-3 s, 13+ eventos em 10 s, CTA de uma palavra, loop) vale pra todos.
+O formato é escolhido **pelo pedido da pessoa e pela pesquisa de outliers** do nicho. O padrão de qualidade (conflito visível no primeiro segundo e sem apresentação, 20 a 40 s por padrão, algo novo a cada 2-3 s, 13+ eventos em 10 s, CTA de uma palavra, loop) vale pra todos.
 
 Antes de escolher, responda: o que a pessoa pediu? O que os 3-5 vencedores do tema têm em comum? Use esse formato. Não repita o formato do último vídeo por hábito.
 

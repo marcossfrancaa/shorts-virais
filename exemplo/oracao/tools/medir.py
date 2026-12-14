@@ -2,7 +2,7 @@
 """Confere o vídeo antes de postar. Cada linha: OK ou AJUSTAR, com o motivo.
 
 Metas (vêm dos vídeos que deram certo e das regras do YouTube/TikTok):
-  - 1 minuto (57 a 63 s), pelo menos 13 eventos a cada 10 s, nada parado mais de 2,5 s
+  - 20 a 40 s por padrão ("duracao": [min, max] no falas.json muda a faixa), pelo menos 13 eventos a cada 10 s, nada parado mais de 2,5 s
   - último quadro igual ao primeiro (loop)
   - capa: o primeiro quadro tem o texto da capa e não é escuro; sai render/capa.png
     (deitado: também render/thumb.jpg 1280x720, menos de 2 MB)
@@ -77,7 +77,8 @@ def main():
     # ---- duração e ritmo
     q = quadros(v)
     dur = len(q) / 10
-    ok(57 <= dur <= 63, "duração", f"{dur:.1f} s (meta: 1 minuto, 57 a 63 s)")
+    dmin, dmax = falas.get("duracao", [20, 40])
+    ok(dmin <= dur <= dmax, "duração", f"{dur:.1f} s (meta: {dmin} a {dmax} s)")
     eventos = sorted(set([round(t, 2) for t in r.POPS] + [round(b["s"], 2) for b in f.blocos]))
     pior = min(sum(1 for e in eventos if a <= e < a + 10) for a in np.arange(0, max(0.1, r.TE - 10), 1.0))
     ok(pior >= 13, "eventos", f"pior janela de 10 s tem {pior} (meta 13+)")

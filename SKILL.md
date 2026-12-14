@@ -1,6 +1,6 @@
 ---
 name: shorts-virais
-description: Cria Shorts/Reels/TikToks virais de 1 minuto em qualquer nicho, desenhados e animados em código (sem imagem de IA). A pessoa diz o nicho e a ideia; a skill pesquisa vídeos que deram certo (EUA e Brasil), escolhe o formato pelo pedido e pela pesquisa, copia a ESTRUTURA do vencedor, escreve o roteiro, dirige a voz com a emoção do nicho (ElevenLabs com a sua voz, ou voz grátis), anima, mixa, confere as metas e depois lê as métricas do vídeo postado pra se corrigir. Use quando pedirem um Short, um vídeo viral, um vídeo animado pro canal, ou citarem esta skill.
+description: Cria Shorts/Reels/TikToks virais curtos (20 a 40 s por padrão) em qualquer nicho, desenhados e animados em código (sem imagem de IA). A pessoa diz o nicho e a ideia; a skill pesquisa vídeos que deram certo (EUA e Brasil), escolhe o formato pelo pedido e pela pesquisa, copia a ESTRUTURA do vencedor, escreve o roteiro, dirige a voz com a emoção do nicho (ElevenLabs com a sua voz, ou voz grátis), anima, mixa, confere as metas e depois lê as métricas do vídeo postado pra se corrigir. Use quando pedirem um Short, um vídeo viral, um vídeo animado pro canal, ou citarem esta skill.
 ---
 
 # Shorts virais (qualquer nicho)
@@ -41,7 +41,7 @@ Mostre **roteiro e lista de cenas** e espere o ok antes de gerar voz e vídeo.
 ## Passo 0,5: analisar os vídeos já postados (obrigatório antes de cada vídeo)
 Antes de pesquisar e escrever qualquer vídeo novo, olhe o que já foi postado no canal. É assim que o próximo sai melhor pra aquele nicho e aquele público. Nunca pule quando o canal já tem vídeo postado.
 1. **Quais vídeos**: os postados há **mais de 48 h** (antes disso os números ainda mudam). Os mais novos que 48 h só entram na lista "esperando".
-2. **Se a IA estiver logada no canal** (YouTube Studio, TikTok Studio, Instagram, Facebook, Kwai) ou tiver a API com as credenciais da pessoa: abra cada vídeo e leia os gráficos. No YouTube: curva de retenção, "continuaram assistindo" (assistiram x deslizaram), duração média, views, taxa de cliques da capa, de onde veio o público, curtidas, comentários, compartilhamentos, inscritos ganhos. No TikTok e nos outros: retenção, tempo médio, % que viu até o fim, de onde veio. Com a API: `python exemplo/oracao/tools/metricas.py --canal` mostra o painel de todos de uma vez, e `--api ID_DO_VIDEO` (de dentro da pasta do vídeo) liga cada queda da curva à fala e à cena.
+2. **Se a IA estiver logada no canal** (YouTube Studio, TikTok Studio, Instagram, Facebook, Kwai) ou tiver a API com as credenciais da pessoa: abra cada vídeo e leia os gráficos. No YouTube: curva de retenção, "continuaram assistindo" (assistiram x deslizaram), duração média, views, taxa de cliques da capa, de onde veio o público, curtidas, comentários, compartilhamentos, inscritos ganhos. Se "continuaram assistindo" fica abaixo de ~70%, o problema é o primeiro segundo (abertura lenta ou sem conflito), não o resto do vídeo: troque o primeiro quadro e a primeira frase antes de mexer em qualquer outra coisa. No TikTok e nos outros: retenção, tempo médio, % que viu até o fim, de onde veio. Com a API: `python exemplo/oracao/tools/metricas.py --canal` mostra o painel de todos de uma vez, e `--api ID_DO_VIDEO` (de dentro da pasta do vídeo) liga cada queda da curva à fala e à cena.
 3. **Se não estiver logada**: se a pessoa já mandou os prints da aba de análise (ou o CSV) junto do pedido, use (veja `referencias/metricas.md`). **Se não mandou, ou se o pedido é um teste, não pare pra perguntar**: diga numa linha "Este vai sem a análise das métricas; quando quiser, me mande os prints dos vídeos com mais de 48 h" e siga direto pro roteiro.
 4. **O que tirar**: o vídeo que foi melhor (repita a estrutura dele com outra situação), o pior (não repita gancho, capa e tema), o segundo em que a curva cai em cada um, e o que os comentários pedem. Anote em `aprendizados/<nicho>.md` e na linha do vídeo em `aprendizados/historico-<canal>.md`.
 5. **Mostre à pessoa em 3 a 5 linhas** o que os números dizem e o que vai mudar no próximo vídeo, junto com o roteiro.
@@ -53,12 +53,12 @@ Veja `referencias/pesquisa-outliers.md`. Resumo:
 - **Outlier** = views muito acima dos inscritos do canal (5x ou mais). Pegue 3 a 5.
 - De cada um, anote só a **estrutura**: o gancho dos 2 primeiros segundos, a promessa, como divide as partes (dias, níveis, lista, antes/depois...), a virada, o final em loop, o CTA, e qual formato de `referencias/formatos.md` ele é. Nunca copie texto, desenho ou personagem de ninguém.
 
-## Passo 2: roteiro (1 minuto: 57-63 s, 140-170 palavras)
+## Passo 2: roteiro (20-40 s por padrão, ~50-100 palavras)
 **O formato segue o pedido da pessoa e a pesquisa, não um modelo fixo.** Escolha em `referencias/formatos.md` (desafio de dias, "E se...?", história com virada, lista, antes e depois, POV, tutorial rápido...). A contagem (DIA 1 / DIA 2 / contador) é **só** do formato desafio de dias: use quando a pessoa pedir ou quando os vencedores do tema usarem. Num pedido de oração da manhã, dica, história ou lista, não tem contagem.
 
 O que vale em todo formato (o padrão de qualidade):
 0. **Capa = primeiro quadro.** O feed, o perfil e o Shorts mostram o primeiro quadro como capa. Escreva o texto da capa em `"capa"` no `falas.json` (3 a 6 palavras, com a palavra que as pessoas buscam): ele já aparece inteiro e grande no 0 s, sobre a primeira cena (que tem que ser bonita: personagem de frente, cenário cheio de cor), e some aos 1,6 s. Sai `render/capa.png`; no vídeo deitado sai também `render/thumb.jpg` (thumbnail 1280x720 do YouTube). O `medir.py` confere.
-1. **Gancho em 0-2 s** com a imagem já mostrando a situação (pergunta, promessa ou frase direta pra quem assiste).
+1. **Conflito no primeiro segundo.** O quadro 0 já mostra a confusão ou a ação acontecendo (alguém em apuros, a coisa dando errado, a reação no meio). Nada de apresentação, "oi, hoje...", nome do personagem, cartão de título ou cena parada antes. A frase do gancho entra junto, em 0-2 s, falando da situação. Se ninguém entende o que está rolando ao ver só o primeiro segundo, o gancho falhou.
 2. **Promessa** clara do que vem se continuar assistindo.
 3. **Partes curtas** com marco visual em cada uma (cartão, título, item da lista, dia), algo novo a cada 2-3 s.
 4. **Virada ou pico** perto do fim (o resultado, a revelação, o melhor item).
@@ -66,7 +66,7 @@ O que vale em todo formato (o padrão de qualidade):
 Varie formato, gancho, título e CTA entre os vídeos do mesmo canal.
 
 Regras que vêm dos vídeos que deram certo:
-- **Duração: 1 minuto** (57 a 63 s). O `medir.py` reprova fora disso. Se a voz sair curta, acrescente uma parte ou uma fala de promessa; se sair longa, corte palavras. Nunca acelere a voz pra caber.
+- **Duração: 20 a 40 s por padrão.** Nos dados de Shorts, vídeo curto com conflito logo no começo segura mais gente que 1 minuto com abertura lenta. O `medir.py` reprova fora da faixa. Só passe disso quando o formato pedir (oração completa, tutorial, desafio de muitos dias) ou a pesquisa mostrar que os vencedores do tema são longos: aí declare `"duracao": [min, max]` no `falas.json` e anote o motivo. Se a voz sair longa, corte partes e palavras; se sair curta, acrescente uma virada. Nunca acelere a voz pra caber.
 - **Não pedir inscrição no meio** (a retenção caiu ali). Só o CTA de uma palavra no fim.
 - **13+ eventos a cada 10 s** (corte, cartão, pop, tremida, troca de legenda, efeito).
 - Nada parado mais de 2,5 s.
@@ -119,7 +119,7 @@ Só entregue com tudo OK. `medir.py` também avisa se a voz está **apressada** 
 ## Passo 6: postagem com SEO (todo vídeo)
 Siga `referencias/postagem-seo.md`:
 - Pesquise: `python tools/seo.py "termo" --pais BR --idioma pt` (no idioma e país de cada público). Mostra o que as pessoas digitam na busca e, com `YOUTUBE_API_KEY`, as tags dos vídeos que bombam.
-- Título com a palavra-chave no começo + curiosidade (um por plataforma), descrição com SEO, 10 a 15 tags do YouTube pesquisadas e **no máximo 5 hashtags** (no YouTube: 1 ou 2 fixas do nicho + 1 que muda a cada vídeo), todas específicas do formato (nada de #shorts, #funny, #viral). Título = gancho + o termo que as pessoas buscam. Tags só do que está no vídeo. Pergunta de conteúdo alterado/sintético: **Não** por padrão; **Sim** só quando o vídeo parece real (voz clonada de pessoa real, cena realista, pessoa real dizendo o que não disse). Cartoon é Não. Varie gancho, título e CTA em todo vídeo.
+- Título com a palavra-chave no começo + curiosidade (um por plataforma), descrição com SEO, 10 a 15 tags do YouTube pesquisadas e **no máximo 5 hashtags** (no YouTube: 1 ou 2 fixas do nicho + 1 que muda a cada vídeo), todas específicas do formato (nada de #shorts, #funny, #viral). Título = gancho + o termo que as pessoas buscam. **Molde situação + reação** (é o que mais funciona em Short de história e humor): a situação que todo mundo reconhece + o que aconteceu, ex. "When the wifi drops mid-game be like", "Trying to fix the sink backfires", "Ore isso quando der tudo errado". Nada de título que só dá o nome do personagem ou do episódio. Tags só do que está no vídeo. Pergunta de conteúdo alterado/sintético: **Não** por padrão; **Sim** só quando o vídeo parece real (voz clonada de pessoa real, cena realista, pessoa real dizendo o que não disse). Cartoon é Não. Varie gancho, título e CTA em todo vídeo.
 - Use o que o Passo 0,5 mostrou: o tipo de título e de capa que teve mais cliques, e o horário em que aquele público mais assiste (YouTube Studio > Público > "Quando seus espectadores estão no YouTube").
 - Capa: `render/capa.png` (o primeiro quadro); deitado, suba `render/thumb.jpg` como miniatura.
 - Entregue o **pacote de postagem**: um bloco de código por item (título, descrição, tags, legenda de cada plataforma).

@@ -1,6 +1,6 @@
 # Roteiro: E se você orasse antes de pegar o celular?
 
-Nicho oração · 62 s (1 minuto) · estrutura (pergunta, DIA 1 a 5 com contador, virada com 3 cortes, "Pera... o quê?", CTA de uma palavra, loop).
+Nicho oração · 62 s (exceção à faixa padrão de 20-40 s: oração completa; declarado em `"duracao"` no falas.json) · estrutura (pergunta, DIA 1 a 5 com contador, virada com 3 cortes, "Pera... o quê?", CTA de uma palavra, loop).
 
 | s | quem | fala (com emoção) | cena |
 |---|---|---|---|

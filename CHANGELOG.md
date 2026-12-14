@@ -2,6 +2,11 @@
 
 A versão é a data (ano.mês.dia). Antes de cada vídeo, rode `python atualizar.py`: ele compara com o GitHub e mostra o que mudou aqui.
 
+## 2026.12.14.2
+- **Conflito no primeiro segundo:** o quadro 0 já mostra a confusão ou a ação acontecendo, sem apresentação, nome de personagem nem cartão de título. Nos dados de Shorts, quase metade das pessoas desliza antes de entender a situação quando a abertura é lenta. Regra no SKILL.md, no `formatos.md` e na leitura de métricas ("continuaram assistindo" abaixo de ~70% = trocar o primeiro segundo).
+- **Duração padrão 20 a 40 s** (antes 1 minuto). O `medir.py` confere a faixa nova; um vídeo que precisa ser mais longo declara `"duracao": [min, max]` no `falas.json` (o exemplo de oração declara 57-63 s).
+- **Título situação + reação:** a situação que todo mundo reconhece + o que aconteceu ("... be like", "... backfires"), em vez de só o nome do personagem ou do episódio.
+
 ## 2026.12.14.1
 - **Zona segura única pro TikTok e o YouTube Shorts:** todo texto em pé fica entre x 120..900 e y 240..1420 (antes x 80..920, y 300..1500, que deixava texto na faixa do título do Shorts e na coluna dos botões). Medidas do modelo oficial do TikTok e da interface do Shorts; vale a mais apertada das duas. Capa, legenda, cartões e CTA foram reposicionados, e o `medir.py` confere a zona nova.
 - **Legenda grande:** a legenda não diminui mais abaixo do mínimo (96 em pé, 110 deitado): se o pedaço não cabe numa linha, vai em 2 linhas. Nova meta "legenda grande" no `medir.py`.

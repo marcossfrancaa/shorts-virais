@@ -188,7 +188,7 @@ def analisa(m, nicho):
         txt, cena = onde((t0 + t1) / 2)
         achados.append(f"{t0:.0f}-{t1:.0f}s perdeu {perda:.0f} pontos: fala \"{txt}\", cena {cena}")
         if t1 <= 3:
-            regras.append("gancho: a imagem dos 2 primeiros segundos tem que mostrar a situação; pergunta mais curta e mais estranha")
+            regras.append("gancho: o primeiro segundo tem que mostrar o conflito acontecendo, sem apresentação nem cartão de título; pergunta mais curta e mais estranha")
         elif "inscrev" in txt.lower() or "segue" in txt.lower():
             regras.append("tirar pedido de inscrição/seguir do meio do vídeo")
         elif t0 > dur * 0.8:
@@ -200,7 +200,7 @@ def analisa(m, nicho):
     if pct and pct >= 95:
         regras.append(f"duração média {pct:.0f}%: estrutura funcionando, manter e testar só o gancho")
     elif pct and pct < 70:
-        regras.append(f"duração média {pct:.0f}%: a pessoa sai antes do fim; cortar a parte onde a curva cai e trocar por algo mais forte (a duração continua 1 minuto)")
+        regras.append(f"duração média {pct:.0f}%: a pessoa sai antes do fim; cortar a parte onde a curva cai e trocar por algo mais forte (se o vídeo passa de 40 s, encurte pra 20-40 s)")
     sw = m.get("assistiram_pct")
     if sw is not None and sw < 70:
         regras.append(f"só {sw:.0f}% assistiram (o resto deslizou): trocar o primeiro quadro e a primeira frase")
