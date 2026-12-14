@@ -110,7 +110,7 @@ class Roteiro:
         sets.quarto(tl, t, luz=0.35 + 0.65 * ease.inOut(clamp(d / 2.6)))
         alcanca = ease.out(clamp(d / 0.8))
         para = clamp((d - 1.5) / 0.4)
-        rig.desenha(tl, self.P(t, quem="voce", x=560 - 30 * alcanca * (1 - para), y=CHAO, s=1.35,
+        rig.desenha(tl, self.P(t, quem="voce", x=560 - 30 * alcanca * (1 - para), y=CHAO + 80, s=1.35,
                                maos="aponta" if para < 1 else "orando", olhos="normal" if para < 0.5 else "enorme",
                                boca="o" if 0.5 < para else "sorriso", sq=1 - 0.05 * math.sin(d * 6) * (1 - para)))
         if para > 0:
@@ -254,7 +254,7 @@ class Roteiro:
 
     def s_final(self, tl, t, d):
         sets.ceu_de_luz(tl, t, 0.8)
-        rig.desenha(tl, self.P(t, quem="voce", x=320, y=1780, s=1.1, maos="orando", olhos="fechado", boca="sorriso", aureola=True))
+        rig.desenha(tl, self.P(t, quem="voce", x=320, y=1640, s=1.1, maos="orando", olhos="fechado", boca="sorriso", aureola=True))
         rig.celular(tl, 760, 1420, 0.7, t, olhos="fechado", boca="sorriso", aureola=True,
                     maos=[(730, 1300), (790, 1300)], pernas=True, ajoelhado=True)
 

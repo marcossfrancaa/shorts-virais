@@ -36,8 +36,11 @@ if FORMATO == "horizontal":
 else:
     W, H = 1080, 1920
     ZM = ZMU = 1.0
-    # direita livre pros botões do TikTok/Shorts, longe do topo e da barra de baixo
-    SEGURA = (80, 300, 920, 1500)
+    # zona segura que vale pro TikTok E pro YouTube Shorts ao mesmo tempo (a mais apertada das duas):
+    # topo 240 (barra de cima + corte 3:4 da capa no perfil), embaixo 500 (nome do perfil, descrição,
+    # música e título do Shorts), direita 180 (curtir, comentar, compartilhar), esquerda 120.
+    # Medidas do modelo oficial do TikTok (720x1280 escalado) e da interface do Shorts, dez/2026.
+    SEGURA = (120, 240, 900, 1420)
 CX, CY = W / 2, H / 2
 S = 2                      # superamostragem
 OUT = (42, 27, 61)         # contorno escuro de tudo
@@ -213,6 +216,8 @@ class Tela:
         self.d = ImageDraw.Draw(self.img, "RGBA")
         self.cam(540, 960, 1.0)
         self.textos = []   # caixas de texto de interface (o medir.py confere a zona segura)
+        self.rostos = []   # caixas dos rostos dos bonecos (o medir.py confere que nenhum texto cobre)
+        self.leg_tam = []  # tamanho da legenda em pixels de tela (o medir.py confere o mínimo)
 
     # câmera: (cx, cy) do mundo vai pro centro da tela, com zoom z e tremida
     def cam(self, cx, cy, z, dx=0.0, dy=0.0, rot=0.0):

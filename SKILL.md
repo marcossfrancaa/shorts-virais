@@ -70,7 +70,11 @@ Regras que vêm dos vídeos que deram certo:
 - **Não pedir inscrição no meio** (a retenção caiu ali). Só o CTA de uma palavra no fim.
 - **13+ eventos a cada 10 s** (corte, cartão, pop, tremida, troca de legenda, efeito).
 - Nada parado mais de 2,5 s.
-- **Legenda sempre inteira dentro da tela**: 1 a 3 palavras por vez (nunca a frase toda numa linha), centrada, longe das bordas. Em pé: no terço de baixo, entre x 80 e 920 (a direita tem os botões do app). Deitado: embaixo, no centro, com 5% de margem em volta. Se um pedaço não couber, a letra diminui; nunca sai da tela. O `ui.legendas` já faz isso; **se for montar o vídeo com outro código, siga a mesma regra** e confira olhando os quadros.
+- **Legenda sempre inteira dentro da tela**: 1 a 3 palavras por vez (nunca a frase toda numa linha), centrada, longe das bordas. Em pé: um pouco abaixo do meio, dentro da zona segura. Deitado: embaixo, no centro, com 5% de margem em volta. O `ui.legendas` já faz isso; **se for montar o vídeo com outro código, siga as mesmas regras** e confira olhando os quadros.
+- **Zona segura do TikTok e do YouTube Shorts ao mesmo tempo (vale pra qualquer vídeo em pé):** todo texto (capa, título, legenda, cartões, palavra do comentário, "siga", faixas) fica entre **x 120 e 900** e **y 240 e 1420** num quadro de 1080x1920. Embaixo (último ~26%) ficam nome do perfil, descrição, música e o título do Shorts; na direita (~17%) ficam curtir, comentar, compartilhar; no alto, a barra do app e o corte 3:4 da capa no perfil. Nunca ponha texto ou faixa com escrita nessas áreas, nem "bem embaixo". Fundo e cenário podem ir até a borda; só o que é importante fica dentro. O `medir.py` confere todo texto desenhado.
+- **Legenda grande:** nunca menor que o mínimo do motor (~5% da altura em pé). Se o pedaço não cabe numa linha, vai em 2 linhas em vez de diminuir. Legenda miúda some na tela do celular. O `medir.py` confere ("legenda grande").
+- **Texto nunca em cima de rosto:** cartões, capa, legenda e balões não cobrem o rosto de nenhum personagem. O `rig.desenha` registra onde está cada rosto e o `medir.py` reprova ("rosto livre") se um texto cobrir. Se reprovar, mude o personagem ou a câmera da cena (o rosto fica no meio da tela; o texto de cartão fica na faixa de cima).
+- **Medir 100% antes de entregar:** com qualquer AJUSTAR, corrija e renderize de novo. Nunca entregue nem poste vídeo que não passou em todas as metas.
 
 ## Passo 3: voz com a emoção do nicho
 Leia `referencias/vozes.md` e escolha o **perfil de voz do nicho** (tom, ritmo, pausas, energia).

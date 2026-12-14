@@ -2,6 +2,12 @@
 
 A versão é a data (ano.mês.dia). Antes de cada vídeo, rode `python atualizar.py`: ele compara com o GitHub e mostra o que mudou aqui.
 
+## 2026.12.14.1
+- **Zona segura única pro TikTok e o YouTube Shorts:** todo texto em pé fica entre x 120..900 e y 240..1420 (antes x 80..920, y 300..1500, que deixava texto na faixa do título do Shorts e na coluna dos botões). Medidas do modelo oficial do TikTok e da interface do Shorts; vale a mais apertada das duas. Capa, legenda, cartões e CTA foram reposicionados, e o `medir.py` confere a zona nova.
+- **Legenda grande:** a legenda não diminui mais abaixo do mínimo (96 em pé, 110 deitado): se o pedaço não cabe numa linha, vai em 2 linhas. Nova meta "legenda grande" no `medir.py`.
+- **Texto nunca em cima de rosto:** o `rig.desenha` registra a caixa do rosto de cada boneco e o `medir.py` reprova ("rosto livre") quando capa, cartão, balão ou legenda cobre um rosto. O cartão "DIA" e o balão do CTA subiram pra faixa de cima (o meio da tela é dos rostos). O exemplo foi ajustado e passa.
+- **Medir 100% antes de entregar:** regra escrita no SKILL.md.
+
 ## 2026.12.13.11
 - **Conferência do loop corrigida:** o `medir.py` comparava o último quadro com um "primeiro quadro" tirado do filtro de 10 quadros por segundo, que nem sempre é o primeiro do arquivo, e no vídeo deitado ainda espremia a imagem em pé. O loop dava diferença falsa (ex.: 14,8 num vídeo que emenda certinho, quando a diferença real era 0,5). Agora pega o primeiro e o último quadro reais, na proporção do vídeo.
 

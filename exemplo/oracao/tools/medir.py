@@ -6,7 +6,9 @@ Metas (vêm dos vídeos que deram certo e das regras do YouTube/TikTok):
   - último quadro igual ao primeiro (loop)
   - capa: o primeiro quadro tem o texto da capa e não é escuro; sai render/capa.png
     (deitado: também render/thumb.jpg 1280x720, menos de 2 MB)
-  - texto de interface dentro da zona segura (em pé: x 80..920, y 300..1500; deitado: 5% de margem)
+  - texto dentro da zona segura que vale pro TikTok E pro Shorts (em pé: x 120..900, y 240..1420;
+    deitado: 5% de margem): nada embaixo (nome, descrição, título do Shorts), nada na coluna dos botões
+  - nenhum texto em cima do rosto de um boneco; legenda nunca menor que o mínimo (some no celular)
   - nada de "se inscreva" no meio; CTA de uma palavra só no fim
   - narração do começo ao fim, voz 15 dB acima do resto, volume no padrão de cada plataforma, sem buraco de silêncio > 1 s
   - voz: não apressada (palavras/s dentro do limite do nicho), com respiros, sem fala robótica (energia variando)
@@ -106,14 +108,28 @@ def main():
             falta.append("thumb 1280x720 < 2 MB")
     ok(tem_texto and claro >= 40 and not falta, "capa", det + (f"; falta: {falta}" if falta else ""))
 
-    # ---- zona segura (texto de interface)
-    fora = []
+    # ---- zona segura (texto de interface), rostos livres e legenda grande o bastante
+    import ui
+    fora, cobre, leg = [], [], []
     for t in np.arange(0, r.TE, 0.25):
-        for x0, y0, x1, y1 in f.seek(t).textos:
+        tl_ = f.seek(t)
+        for x0, y0, x1, y1 in tl_.textos:
             if x0 < SEGURA[0] - 4 or x1 > SEGURA[2] + 4 or y0 < SEGURA[1] - 4 or y1 > SEGURA[3] + 4:
                 fora.append(round(t, 2))
                 break
-    ok(not fora, "zona segura", f"todo texto dentro ({FORMATO} {W}x{H})" if not fora else f"texto fora em {fora[:6]}")
+        for fx0, fy0, fx1, fy1 in getattr(tl_, "rostos", []):
+            area = max(1, (fx1 - fx0) * (fy1 - fy0))
+            if any(max(0, min(x1, fx1) - max(x0, fx0)) * max(0, min(y1, fy1) - max(y0, fy0)) > 0.12 * area
+                   for x0, y0, x1, y1 in tl_.textos):
+                cobre.append(round(t, 2))
+                break
+        leg += getattr(tl_, "leg_tam", [])
+    ok(not fora, "zona segura", f"todo texto dentro ({FORMATO} {W}x{H}: x {SEGURA[0]}..{SEGURA[2]}, y {SEGURA[1]}..{SEGURA[3]})"
+       if not fora else f"texto fora em {fora[:6]} (embaixo e na direita ficam a interface do TikTok/Shorts)")
+    ok(not cobre, "rosto livre", "nenhum texto em cima de rosto" if not cobre
+       else f"texto cobrindo rosto em {cobre[:6]} s (mude o texto de lugar ou o boneco)")
+    menor = min(leg) if leg else ui.LEG_TAM
+    ok(menor >= ui.LEG_MIN * 0.99, "legenda grande", f"menor legenda {menor:.0f} (mín {ui.LEG_MIN})")
 
     # ---- CTA
     txt = [l["caption"].lower() for l in tl["lines"]]

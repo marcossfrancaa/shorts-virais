@@ -12,7 +12,7 @@ fechado; pisca_lado 1 ou -1). prop: celular, conta, trofeu, caneca.
 """
 import math
 
-from core import OUT, ell_pts, gira, hsh, rr_pts, star_pts, mix, clamp
+from core import OUT, S, ell_pts, gira, hsh, rr_pts, star_pts, mix, clamp
 
 LOOKS = {
     "voce": dict(pele=(255, 206, 164), peleS=(233, 168, 124), camisa=(79, 140, 255), camisaS=(54, 104, 214),
@@ -137,6 +137,12 @@ def desenha(tl, p):
     tl.forma(T(rr_pts(CAB[0] - 118, CAB[1] - 108, 236, 214, 96)), lk["pele"], lk["peleS"], lw, "right", 0.2)
     _cabelo(tl, T, lk)
     _rosto(tl, T, p, s)
+    # caixa do rosto em pixels de tela: o medir.py confere que nenhum texto fica em cima
+    if hasattr(tl, "rostos"):
+        cant = [tl.p(*q) for q in T([(CAB[0] - 118, CAB[1] - 108), (CAB[0] + 118, CAB[1] - 108),
+                                     (CAB[0] - 118, CAB[1] + 106), (CAB[0] + 118, CAB[1] + 106)])]
+        tl.rostos.append([round(min(c[0] for c in cant) / S), round(min(c[1] for c in cant) / S),
+                          round(max(c[0] for c in cant) / S), round(max(c[1] for c in cant) / S)])
     if p.get("aureola"):
         c = t1((0, CAB[1] - 150))
         tl.brilho(c[0], c[1], 120 * s, (255, 230, 120), 0.6)

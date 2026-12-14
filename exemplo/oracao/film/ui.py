@@ -1,8 +1,8 @@
 """ui: legendas palavra por palavra, cartão de DIA, contador no alto, avisos,
 notificações, confete, poof, chamada final e o efeito de voltar a fita.
 
-Tudo em coordenadas de TELA (sem câmera). Zona segura: x 80..920 (a direita
-tem os botões do TikTok/Shorts) e y 300..1500.
+Tudo em coordenadas de TELA (sem câmera). Zona segura (vale pro TikTok e pro Shorts juntos):
+x 120..900 (a direita tem os botões) e y 240..1420 (embaixo ficam nome, descrição e título).
 """
 import math
 
@@ -12,10 +12,12 @@ from core import FORMATO, OUT, clamp, ease, hexa, hsh, key, lerp, mix, pop_in, r
 # deitado fica embaixo, no centro, maior e mais larga. Nunca passa da largura máxima: se passar, diminui.
 if FORMATO == "horizontal":
     LEG_Y, LEG_X, LEG_MAX, LEG_TAM = 1490, 540, 1900, 132
-    CAPA_X, CAPA_Y, CAPA_MAX, CAPA_TAM = 540, 600, 1900, 200
+    CAPA_X, CAPA_Y, CAPA_MAX, CAPA_TAM = 540, 560, 1900, 200
 else:
-    LEG_Y, LEG_X, LEG_MAX, LEG_TAM = 1300, 500, 820, 108
-    CAPA_X, CAPA_Y, CAPA_MAX, CAPA_TAM = 500, 560, 820, 172
+    LEG_Y, LEG_X, LEG_MAX, LEG_TAM = 1290, 510, 760, 108
+    CAPA_X, CAPA_Y, CAPA_MAX, CAPA_TAM = 510, 560, 760, 172
+# legenda nunca menor que isso (em pé ~5% da altura; deitado ~7%): se não cabe, vai em 2 linhas
+LEG_MIN = 96 if FORMATO != "horizontal" else 110
 LEG_LW = 12          # contorno da legenda
 AMARELO, VERDE, VERMELHO, ROXO = (255, 210, 63), (93, 255, 143), (255, 81, 101), (162, 107, 224)
 
@@ -76,40 +78,56 @@ def legendas(tl, t, blocos_):
     if not b:
         return
     k = squash(t, b["s"])
-    tam = LEG_TAM
     pal = [_limpa(w["w"]) for w in b["words"]]
     pal = [p for p in pal if p]
     if not pal:
         return
+
     # o contorno engorda cada palavra pros dois lados: o espaço entre elas conta o contorno
     # e o pulo (squash) aumenta a linha toda junto, então as palavras nunca se encostam
-    def mede(tam):
-        larg = [tl.largura(p, tam) + 2 * LEG_LW for p in pal]
+    def mede(ps, tam):
+        larg = [tl.largura(p, tam) + 2 * LEG_LW for p in ps]
         gap = tl.largura(" ", tam) * 1.15
-        return larg, gap, sum(larg) + gap * (len(pal) - 1)
-    larg, gap, total = mede(tam)
+        return larg, gap, sum(larg) + gap * (len(ps) - 1)
+
+    # cabe numa linha no tamanho padrão? senão diminui, mas nunca abaixo de LEG_MIN:
+    # passou disso, a legenda vai em 2 linhas (legenda pequena some no celular)
+    tam = LEG_TAM
+    total = mede(pal, tam)[2]
     if total * 1.08 > LEG_MAX:                 # 1.08 = o maior pulo do squash
         tam *= LEG_MAX / (total * 1.08)
-        larg, gap, total = mede(tam)
+    linhas = [pal]
+    if tam < LEG_MIN and len(pal) > 1:
+        tam = LEG_TAM
+        corte = min(range(1, len(pal)), key=lambda i: max(mede(pal[:i], tam)[2], mede(pal[i:], tam)[2]))
+        linhas = [pal[:corte], pal[corte:]]
+        maior = max(mede(li, tam)[2] for li in linhas)
+        if maior * 1.08 > LEG_MAX:
+            tam *= LEG_MAX / (maior * 1.08)
+    tam = max(tam, min(LEG_MIN, LEG_TAM))      # palavra única enorme: fica no mínimo e o medir avisa
+    tl.leg_tam.append(tam)
     esc = max(0.01, k)
-    x = LEG_X - total / 2
     base = None
+    ys = [LEG_Y] if len(linhas) == 1 else [LEG_Y - tam * 0.56, LEG_Y + tam * 0.56]
     if b.get("quem"):                          # modo diálogo: a legenda toda na cor de quem fala
         base = hexa(b["quem"][0])
         nome = b["quem"][1]
         if nome:                               # e o nome em cima, pequeno, na mesma cor
-            tl.texto(nome.upper(), LEG_X, LEG_Y - tam * 0.95, tam * 0.46, base, lw=8, sombra=6)
-    for p, w in zip(pal, larg):
-        cor = b["cores"].get(p.upper())
-        if cor:
-            cor = hexa(cor)
-        elif base is not None:
-            cor = base
-        else:
-            cor = (255, 255, 255) if not p.isupper() or len(p) < 2 else AMARELO
-        cx = LEG_X + (x + w / 2 - LEG_X) * esc
-        tl.texto(p, cx, LEG_Y, tam, cor, lw=LEG_LW, sombra=8, escala=esc)
-        x += w + gap
+            tl.texto(nome.upper(), LEG_X, ys[0] - tam * 0.95, tam * 0.46, base, lw=8, sombra=6)
+    for ps, y in zip(linhas, ys):
+        larg, gap, total = mede(ps, tam)
+        x = LEG_X - total / 2
+        for p, w in zip(ps, larg):
+            cor = b["cores"].get(p.upper())
+            if cor:
+                cor = hexa(cor)
+            elif base is not None:
+                cor = base
+            else:
+                cor = (255, 255, 255) if not p.isupper() or len(p) < 2 else AMARELO
+            cx = LEG_X + (x + w / 2 - LEG_X) * esc
+            tl.texto(p, cx, y, tam, cor, lw=LEG_LW, sombra=8, escala=esc)
+            x += w + gap
 
 
 # ------------------------------------------------------------------ capa (primeiro quadro)
@@ -197,14 +215,14 @@ def dia(tl, t, texto, t0, cor=AMARELO):
         return
     k = pop_in(t, t0, 0.22)
     sai = clamp((d - 0.85) / 0.25)
-    y = 820 + 60 * ease.inQ(sai)
+    y = 600 + 60 * ease.inQ(sai)        # faixa de cima: o meio da tela é dos rostos
     k = k * (1 - ease.inQ(sai))
     rot = -0.1
     w, h = 560 * k, 220 * k
     if w < 4:
         return
-    tl.forma(_gira_caixa(500, y, w, h, 40 * k, rot), cor, mix(cor, OUT, 0.18), 12, "bottom", 0.22)
-    tl.texto(texto, 500, y + 4, 150 * k, (255, 255, 255), lw=14, rot=rot)
+    tl.forma(_gira_caixa(510, y, w, h, 40 * k, rot), cor, mix(cor, OUT, 0.18), 12, "bottom", 0.22)
+    tl.texto(texto, 510, y + 4, 150 * k, (255, 255, 255), lw=14, rot=rot)
 
 
 def _gira_caixa(cx, cy, w, h, r, rot):
@@ -312,7 +330,7 @@ def chamada(tl, t, t0, palavra="AMÉM", cor=AMARELO, fim=None):
         k *= 1 - ease.inQ(clamp((t - (fim - 0.45)) / 0.3))
     if k <= 0:
         return
-    cx, cy = 500, 600
+    cx, cy = 510, 520                  # no alto: o meio da tela é dos rostos
     w, h = 640 * k, 230 * k
     tl.caixa(cx - w / 2, cy - h / 2, w, h, 60 * k, (255, 255, 255), (232, 226, 248), 12)
     tl.forma([(cx - 140 * k, cy + h / 2 - 6), (cx - 60 * k, cy + h / 2 - 6), (cx - 160 * k, cy + h / 2 + 80 * k)],
