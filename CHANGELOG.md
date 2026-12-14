@@ -2,6 +2,12 @@
 
 A versão é a data (ano.mês.dia). Antes de cada vídeo, rode `python atualizar.py`: ele compara com o GitHub e mostra o que mudou aqui.
 
+## 2026.12.14.6
+- **Modo vídeo longo deitado** (3 a 12 min, pra horas de exibição): `"formato": "longo"` no `falas.json`. Sem loop nem rebobinar no fim; capítulos com cartão na tela (`ui.capitulo`) e `render/capitulos.txt` pronto pra descrição; capa tirada do melhor instante (`THUMB_T`); filtro de flashback (`"lembranca"`). Regras novas em `referencias/video-longo.md` e no SKILL.md: abertura com um pedaço do fim, pergunta respondida no último terço, virada a cada 60-90 s, convite só no fim e tela final de 10-22 s. O `medir.py` confere tudo isso no longo.
+- **Bichos desenhados:** `rig.bicho` desenha cachorro, filhote e gato (poses, olhos, rabo, tremer de frio, coisa na boca). O `elenco.md` já falava de bicho no elenco, mas não existia desenho pra ele (bug); agora `"tipo": "cachorro"` ou `"gato"` na aparência do elenco vira o visual do bicho.
+- **Sons e trilhas novos:** efeitos `latido`, `ganido`, `vento`, `crash`, `chiado`; climas `"emocao"` e `"aventura"`.
+- **Bug do convite de inscrição em outras línguas:** o `medir.py` só reconhecia palavras em português; agora reconhece inglês e espanhol também (subscribe, follow, suscríbete).
+
 ## 2026.12.14.5
 - **Câmera sempre dentro do cenário:** nova meta "sem borda preta" no `medir.py`: reprova quando algum quadro mostra faixa preta lisa numa borda (a câmera passou do fim do set, ex. câmera baixa demais pra mostrar alguém caído no chão). Regra no SKILL.md.
 

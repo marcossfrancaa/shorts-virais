@@ -142,8 +142,52 @@ def rebobina(_=None):
     return 0.5 * tom(f, d, "quad") * env(int(d * SR), 0.01, 0.05)
 
 
+def latido(_=None):
+    """Latido de cachorro: duas batidas curtas de ruído com tom que cai."""
+    out = np.zeros(int(0.5 * SR))
+    for i, a in enumerate((0.0, 0.2)):
+        d = 0.14
+        f = np.linspace(620, 330, int(d * SR))
+        b = (0.6 * tom(f, d, "quad") + 0.5 * ruido(d, 0.5)) * env(int(d * SR), 0.004, 0.09)
+        s = int(a * SR)
+        out[s:s + len(b)] += b * (1.0 if i == 0 else 0.8)
+    return 0.7 * out
+
+
+def ganido(_=None):
+    """Chorinho fino de filhote (frio, medo)."""
+    d = 0.7
+    f = 900 + 260 * np.sin(np.linspace(0, np.pi, int(d * SR))) - np.linspace(0, 300, int(d * SR))
+    return 0.35 * tom(f, d, "tri") * env(int(d * SR), 0.05, 0.3)
+
+
+def vento(_=None):
+    """Rajada de vento de nevasca (2,5 s)."""
+    d = 2.5
+    n = int(d * SR)
+    return 0.55 * ruido(d, 0.08) * np.sin(np.linspace(0, np.pi, n)) ** 1.5 * (0.7 + 0.3 * np.sin(2 * np.pi * 0.9 * T(d)))
+
+
+def crash(_=None):
+    """Tombo grande (árvore caindo, prateleira): pancada grave e cacos."""
+    d = 1.0
+    x = 0.9 * tom(np.linspace(120, 50, int(d * SR)), d) * np.exp(-T(d) * 6) + 0.5 * ruido(d, 0.7) * np.exp(-T(d) * 8)
+    for i in range(10):
+        s = int(rng.uniform(0.05, 0.6) * SR)
+        b = tom(rng.uniform(2500, 5000), 0.05) * env(int(0.05 * SR), 0.001, 0.04)
+        x[s:s + len(b)] += 0.25 * b
+    return x
+
+
+def chiado(_=None):
+    """Gato bravo: chiado de ar."""
+    d = 0.6
+    return 0.6 * ruido(d, 0.9) * env(int(d * SR), 0.02, 0.25)
+
+
 EFEITOS = dict(pop=pop, vibra=vibra, grito=grito, boing=boing, tchan=tchan, whoosh=whoosh, confete=confete,
-               sino=sino, brilho=brilho, risada=risada, rebobina=rebobina)
+               sino=sino, brilho=brilho, risada=risada, rebobina=rebobina,
+               latido=latido, ganido=ganido, vento=vento, crash=crash, chiado=chiado)
 
 
 # ------------------------------------------------------------------ trilha
@@ -183,7 +227,7 @@ def trilha(dur, cortes, var=None):
         if t1 <= t0:
             continue
         seg = np.zeros(int((t1 - t0) * SR))
-        bpm = {"calma": 80, "suspense": 70, "festa": 128}[clima] * var["bpm"]
+        bpm = {"calma": 80, "suspense": 70, "festa": 128, "emocao": 62, "aventura": 104}[clima] * var["bpm"]
         bat = 60 / bpm
         n_bat = int((t1 - t0) / bat) + 1
         for b in range(n_bat):
@@ -197,6 +241,21 @@ def trilha(dur, cortes, var=None):
                     m = ac[var["melodia"][b % 3]] + var["oitava"]
                     pl = tom(hz(m), bat, var["forma"]) * np.exp(-T(bat) * 4) * 0.25
                     seg[s:s + len(pl)] += pl[:len(seg) - s]
+            elif clima == "emocao":           # emoção: acordes longos e uma melodia lenta que fica no ar
+                if b % 4 == 0:
+                    nota = sum(tom(hz(m), bat * 4.5) for m in ac) / 3 * env(int(bat * 4.5 * SR), 0.6, 1.6) * 0.45
+                    seg[s:s + len(nota)] += nota[:len(seg) - s]
+                if b % 2 == 0:
+                    m = ac[var["melodia"][(b // 2) % 3]] + 12
+                    pl = tom(hz(m), bat * 2, "tri") * np.exp(-T(bat * 2) * 1.6) * 0.22
+                    seg[s:s + len(pl)] += pl[:len(seg) - s]
+            elif clima == "aventura":         # busca e aventura: baixo marcado e arpejo saltado
+                bx = tom(hz(ac[0] - 24), bat * 0.8, "tri") * env(int(bat * 0.8 * SR), 0.005, 0.3) * 0.6
+                seg[s:s + len(bx)] += bx[:len(seg) - s]
+                for k in range(2):
+                    ss = s + int(k * bat / 2 * SR)
+                    ar = tom(hz(ac[(b + k) % 3] + 12), bat / 2, "tri") * np.exp(-T(bat / 2) * 9) * 0.3
+                    seg[ss:ss + len(ar)] += ar[:max(0, len(seg) - ss)]
             elif clima == "suspense":
                 pl = tom(hz(38), bat * 0.9) * env(int(bat * 0.9 * SR), 0.01, 0.4) * 0.8
                 seg[s:s + len(pl)] += pl[:len(seg) - s]

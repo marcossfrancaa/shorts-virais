@@ -30,6 +30,7 @@ class Filme:
         el = elenco.carrega(cfg, RAIZ)
         elenco.aplica_vozes(cfg, el)
         rig.LOOKS.update(elenco.looks(el, rig.LOOKS["voce"]))
+        rig.BICHOS.update(elenco.bichos(el))      # cachorro, gato: desenhados por rig.bicho
         # "modo": "narrado" (padrão) ou "dialogo" (os personagens conversam; boca no volume
         # da voz e legenda na cor de cada um). Veja fala.py.
         self.modo = cfg.get("modo", "narrado")
@@ -38,7 +39,10 @@ class Filme:
         cores = ui.cores_dialogo(cfg) if self.modo == "dialogo" else None
         self.blocos = ui.blocos(tl_json, cores)
         self.TE = self.r.TE
-        self.DUR = self.TE + REBOBINA
+        # "formato": "longo" no falas.json (vídeo longo, 3 a 12 min): termina numa tela final, sem voltar a fita;
+        # a capa vira thumbnail separada (render/thumb.jpg), feita do quadro em r.THUMB_T com o texto da capa
+        self.longo = cfg.get("formato") == "longo"
+        self.DUR = self.TE + (0.0 if self.longo else REBOBINA)
         # texto da capa (primeiro quadro): "capa" no falas.json; sem isso, o título do vídeo
         self.capa = cfg.get("capa") or cfg.get("titulo", "")
 
@@ -58,9 +62,9 @@ class Filme:
                 return c
         return self.r.cenas[-1]
 
-    def seek(self, t):
+    def seek(self, t, thumb=False):
         rebob = None
-        if t >= self.TE:                       # volta a fita até o começo
+        if t >= self.TE and not self.longo:                       # volta a fita até o começo
             k = clamp((t - self.TE) / (REBOBINA - 0.05))
             rebob = k
             t = self.TE * (1 - ease.inOut(k))
@@ -74,7 +78,11 @@ class Filme:
         mundo(tl, t, d)
         tl.tela_fixa()
         self.r.interface(tl, t)
-        ui.capa(tl, t, self.capa)            # na volta da fita ela reaparece: o loop fecha na capa
+        if thumb:                              # thumbnail do vídeo longo: quadro escolhido + texto da capa
+            ui.capa(tl, 0.0, self.capa)
+            return tl
+        if not self.longo:
+            ui.capa(tl, t, self.capa)            # na volta da fita ela reaparece: o loop fecha na capa
         if rebob is None:
             ui.legendas(tl, t, self.blocos)
         if rebob is not None:
@@ -82,7 +90,16 @@ class Filme:
         return tl
 
     def quadro(self, t):
-        return self.seek(t).final()
+        img = self.seek(t).final()
+        filtro = getattr(self.r, "filtro", None)     # ex.: "lembranca" (flashback em sépia) num trecho
+        nome = filtro(t) if filtro else None
+        if nome:
+            img = ui.filtro(img, nome)
+        return img
+
+    def thumb(self):
+        """Thumbnail (vídeo longo): o quadro em r.THUMB_T, sem legenda, com o texto da capa por cima."""
+        return self.seek(getattr(self.r, "THUMB_T", 0.0), thumb=True).final()
 
 
 if __name__ == "__main__":

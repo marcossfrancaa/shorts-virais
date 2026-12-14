@@ -91,3 +91,14 @@ def looks(el, base):
             lk["bigode"] = True
         out[quem] = lk
     return out
+
+
+def bichos(el):
+    """Bichos do elenco (aparencia.tipo = "cachorro" ou "gato") pro rig.BICHOS, desenhados por rig.bicho."""
+    out = {}
+    for quem, p in (el or {}).get("personagens", {}).items():
+        a = p.get("aparencia") or {}
+        if a.get("tipo") in ("cachorro", "gato"):
+            out[quem] = {k: (v if k == "tipo" or v is None else _rgb(v)) for k, v in a.items()
+                         if k == "tipo" or v is None or isinstance(v, (str, list, tuple))}   # null = sem (ex. coleira)
+    return out

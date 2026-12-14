@@ -67,3 +67,24 @@ vídeos, só leia o arquivo. Personagem novo que entrar pra ficar, acrescente no
 - `cor` e `nome`: legenda e nome em cima no modo diálogo. O narrador fica sem nome.
 - `jeito_de_falar` e `descricao`: a IA lê antes de escrever o roteiro, pra cada um falar do seu jeito.
 - O `falas.json` manda: se ele já tiver a voz de um personagem em `"vozes"`, ela vale no lugar da do elenco.
+
+## Bicho no elenco (cachorro, filhote, gato)
+Bicho não usa o boneco de gente: é desenhado por `rig.bicho(tl, pose)`. No elenco, marque com `"tipo"` na
+`aparencia`, e as cores dele viram o visual do bicho:
+
+```json
+"rex": {
+  "nome": "Rex", "papel": "cachorro da família",
+  "aparencia": {"tipo": "cachorro", "pelo": [232, 170, 92], "orelha": [140, 86, 48],
+                "focinho": [255, 236, 206], "coleira": [229, 57, 70]},
+  "descricao": "Desenho: rig.bicho. Late, não fala."
+}
+```
+
+- `tipo`: `cachorro` ou `gato` (o filhote é um cachorro com `s` menor). Cores opcionais: `pelo`, `orelha`,
+  `focinho`, `mancha`, `coleira` (`null` = sem coleira), `listras` (gato).
+- Na cena: `rig.bicho(tl, {"quem": "rex", "x": ..., "y": ..., "s": 0.9, "pose": "sentado"})`. Poses `pe`,
+  `anda`, `corre`, `sentado`, `deitado`; `olhos` `normal`/`fechado`/`feliz`/`enorme`/`triste`; `boca`
+  `sorriso`/`aberta`/`reta`; `rabo` de 0 a 1 (abana mais); `treme` (frio, medo); `lagrima`; `prop` na boca
+  (`meia`, `luva`, `cachecol`, `estrela`). Sem `quem`, usa os visuais prontos `cachorro`, `filhote` e `gato`.
+- Bicho sem fala não precisa de voz: o som dele é efeito (`latido`, `ganido`, `chiado` no `sound.py`).

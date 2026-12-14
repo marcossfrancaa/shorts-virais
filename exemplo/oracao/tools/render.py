@@ -89,10 +89,17 @@ def main():
                         "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-af", "apad", "-t", f"{n / fps:.3f}", "-movflags", "+faststart"] + plataformas.LIMPA_FFMPEG + [out],
                        check=True)
         print(f"  {plataformas.PLATAFORMAS[pl]['nome']}: {out}")
-    # capa = primeiro quadro (e thumbnail, se for deitado)
-    for arq in plataformas.salva_capa(Filme().quadro(0.0), RAIZ, FORMATO):
+    # capa = primeiro quadro (e thumbnail, se for deitado). Vídeo longo: thumbnail separada (Filme.thumb)
+    fl = Filme()
+    for arq in plataformas.salva_capa(fl.thumb() if fl.longo else fl.quadro(0.0), RAIZ, FORMATO):
         plataformas.limpa_imagem(arq)
         print(f"  capa: {arq}")
+    # vídeo longo: capítulos prontos pra descrição do YouTube (1º em 0:00, cada um com 10 s ou mais)
+    caps = getattr(fl.r, "CAPITULOS", None)
+    if caps:
+        txt = "\n".join(f"{int(t0 // 60)}:{int(t0 % 60):02d} {nome}" for t0, nome in caps)
+        open(os.path.join(RAIZ, "render", "capitulos.txt"), "w", encoding="utf-8").write(txt + "\n")
+        print("  capítulos: render/capitulos.txt")
 
 
 if __name__ == "__main__":

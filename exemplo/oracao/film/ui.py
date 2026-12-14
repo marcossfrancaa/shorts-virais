@@ -355,3 +355,30 @@ def rebobina(tl, k):
     for y in range(-600, 2520, 24):
         tl.retangulo(-1500, y, 2600, y + 8, (0, 0, 0, int(70 * a)))
     tl.texto("<<", 200, 420, 90 * a, (255, 255, 255), lw=10, registrar=False)
+
+
+# ------------------------------------------------------------------ vídeo longo: capítulo e lembrança
+def capitulo(tl, t, t0, numero, nome, dur=2.2, cor=AMARELO):
+    """Cartão de capítulo do vídeo longo ("CHAPTER 2" + nome), no alto, entra e sai sozinho.
+    Marca a virada pra quem assiste e casa com os capítulos da descrição do YouTube."""
+    d = t - t0
+    if not 0 <= d < dur:
+        return
+    k = ease.back(clamp(d / 0.35)) * (1 - ease.inQ(clamp((d - dur + 0.3) / 0.3)))
+    if k <= 0.01:
+        return
+    tl.texto(numero, 540, 560, 64, (255, 255, 255), lw=10, sombra=6, escala=max(0.01, k))
+    tl.texto(nome.upper(), 540, 660, 104, cor, lw=14, sombra=8, escala=max(0.01, k))
+
+
+def filtro(img, nome):
+    """Filtro de imagem num trecho (vem de r.filtro(t)). "lembranca": sépia com borda escura (flashback)."""
+    from PIL import Image, ImageOps
+    if nome == "lembranca":
+        cinza = ImageOps.grayscale(img)
+        sep = ImageOps.colorize(cinza, (48, 30, 20), (255, 236, 200))
+        w, h = img.size
+        ma = Image.radial_gradient("L").resize((w, h))
+        escuro = Image.new("RGB", (w, h), (30, 18, 10))
+        return Image.composite(escuro, sep, ma.point(lambda v: max(0, v - 150) * 2))
+    return img

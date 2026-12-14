@@ -315,3 +315,186 @@ def celular(tl, x, y, s, t, olhos="normal", boca="sorriso", vibra=0.0, maos=None
         pts = ell_pts(c[0], c[1], 85 * s, 20 * s)
         tl.linha(pts, 22 * s, OUT)
         tl.linha(pts, 12 * s, (255, 214, 60))
+
+
+# ------------------------------------------------------------------ bichos (cachorro, gato)
+# Aparência de cada bicho do elenco (o elenco.json manda: "aparencia": {"tipo": "cachorro", "pelo": ...}).
+# Use pelo nome (quem) no rig.bicho(tl, pose). Os padrões abaixo servem pra bicho que não está no elenco.
+BICHOS = {
+    "cachorro": dict(tipo="cachorro", pelo=(232, 170, 92), orelha=(140, 86, 48), focinho=(255, 236, 206),
+                     coleira=(229, 57, 70), plaquinha=(255, 214, 63)),
+    "filhote": dict(tipo="cachorro", pelo=(246, 244, 240), orelha=(150, 150, 164), focinho=(255, 255, 255),
+                    mancha=(150, 150, 164), coleira=None),
+    "gato": dict(tipo="gato", pelo=(150, 150, 164), orelha=(150, 150, 164), focinho=(220, 220, 230),
+                 listras=(110, 110, 126), coleira=None),
+}
+CAB_B = (118, -214)      # centro da cabeça do bicho (de perfil, olhando pra direita)
+
+
+def bicho(tl, p):
+    """Cachorro ou gato de perfil, desenhado em código (mesmo traço do elenco).
+
+    Pose (dict): x, y (patas no chão), s, flip (1 = olha pra direita), quem (nome no BICHOS),
+    pose: "pe" | "anda" | "corre" | "sentado" | "deitado" (enrolado no chão),
+    fase (andar), olhos: normal | fechado | feliz | enorme | triste, boca: sorriso | aberta (latido) | reta,
+    rabo (0 a 1, quanto abana), treme (0 a 1, frio/medo), lagrima, prop na boca: meia | luva | cachecol |
+    estrela, t (tempo), sombra, rot, sq. Devolve a posição da boca (pra um objeto cair dela, por exemplo)."""
+    lk = dict(BICHOS["cachorro"])
+    lk.update(BICHOS.get(p.get("quem", "cachorro"), {}))
+    t = p.get("t", 0.0)
+    s, fl = p.get("s", 1.0), p.get("flip", 1)
+    sq = p.get("sq", 1.0)
+    pose = p.get("pose", "pe")
+    treme = p.get("treme", 0.0)
+    X = p["x"] + math.sin(t * 70) * 5 * treme * s
+    Y = p["y"]
+    rot = p.get("rot", 0.0)
+    corre = pose == "corre"
+    fase = p.get("fase", t * (16 if corre else 9) if pose in ("anda", "corre") else None)
+    pulo = abs(math.sin(fase)) * 34 if corre and fase is not None else 0.0
+    sx, sy = s * fl * (1 + (1 - sq) * 0.6), s * sq
+    deitado, sentado = pose == "deitado", pose == "sentado"
+    gato = lk["tipo"] == "gato"
+
+    def T(pts, dx=0.0, dy=0.0):
+        return gira([(a + dx, b + dy - pulo) for a, b in pts], 0, 0, rot, sx, sy, X, Y)
+
+    def t1(pt):
+        return T([pt])[0]
+
+    pelo, pS = lk["pelo"], mix(lk["pelo"], OUT, 0.22)
+    longe = mix(pelo, OUT, 0.18)
+    lw = 8
+    if p.get("sombra", True):
+        tl.elipse(X, Y + 4, (170 if deitado else 140) * s, 22 * s, (20, 10, 30, 70))
+    cab = (CAB_B[0], CAB_B[1] + (150 if deitado else 0) + (-40 if sentado else 0))
+    # rabo
+    ab = p.get("rabo", 0.4)
+    ang = 0.9 * math.sin(t * (14 if ab > 0.5 else 6)) * ab
+    base = (-118, -150 + (95 if deitado else 0) + (60 if sentado else 0))
+    comp = 120 if gato else 92
+    pts = []
+    for i in range(7):
+        k = i / 6
+        a = -2.2 + ang * k + (0.9 * k if gato else 0.0)
+        pts.append((base[0] + comp * k * math.cos(a) - 10 * k, base[1] + comp * k * math.sin(a)))
+    tl.linha(T(pts), 30 * s, OUT)
+    tl.linha(T(pts), 18 * s, pelo)
+    # patas de longe (mais escuras) e de perto
+    def pata(px, py0, longe_):
+        if fase is not None and not (deitado or sentado):
+            a = math.sin(fase + (0 if px > 0 else math.pi) + (0.6 if longe_ else 0))
+            pe = (px + (60 if corre else 34) * a, -6 - max(0.0, -a) * (40 if corre else 22))
+        else:
+            pe = (px, -6)
+        tl.membro(t1((px, py0)), t1(pe), 30 * s, longe if longe_ else pelo, lw - 2)
+        c = t1((pe[0] + 10, pe[1] - 2))
+        tl.elipse(c[0], c[1], 22 * s, 13 * s, longe if longe_ else pelo)
+    if not deitado:
+        if sentado:
+            for px, lg in ((70, True), (50, False)):
+                pata(px, -120, lg)
+        else:
+            for px, lg in ((70, True), (-82, True)):
+                pata(px, -110, lg)
+    # corpo
+    if deitado:
+        tl.forma(T(ell_pts(0, -56, 150, 56)), pelo, pS, lw, "bottom", 0.3)
+    elif sentado:
+        tl.forma(T(gira(ell_pts(0, 0, 70, 112), 0, 0, -0.5, 1, 1, -12, -118)), pelo, pS, lw, "bottom", 0.3)
+        tl.forma(T(ell_pts(-40, -46, 74, 50)), pelo, pS, lw, "bottom", 0.3)          # coxa
+    else:
+        tl.forma(T(ell_pts(0, -128, 126, 64)), pelo, pS, lw, "bottom", 0.3)
+    if not deitado and not sentado:
+        for px in (94, -70):
+            pata(px, -100, False)
+    elif sentado:
+        pata(78, -110, False)
+    if lk.get("listras"):
+        for i in range(3):
+            cx = -60 + i * 50
+            tl.linha(T([(cx, -180 + (95 if deitado else 0)), (cx + 14, -140 + (95 if deitado else 0))]), 9 * s,
+                     lk["listras"])
+    # cabeça
+    hx, hy = cab
+    if lk.get("coleira") and not gato:
+        tl.forma(T(rr_pts(hx - 74, hy + 36, 36, 70, 14)), lk["coleira"], mix(lk["coleira"], OUT, 0.25), lw - 2)
+        c = t1((hx - 52, hy + 108))
+        tl.circulo(c[0], c[1], 15 * s, lk.get("plaquinha", (255, 214, 63)), None, 5)
+    tl.forma(T(ell_pts(hx, hy, 78, 70)), pelo, pS, lw, "bottom", 0.25)
+    if lk.get("mancha"):
+        tl.forma(T(ell_pts(hx + 22, hy - 16, 30, 26)), lk["mancha"], None, 0)
+    mz = (hx + 60, hy + 22)
+    tl.forma(T(ell_pts(mz[0], mz[1], 50 if not gato else 30, 34 if not gato else 24)), lk["focinho"],
+             mix(lk["focinho"], OUT, 0.12), lw - 2, "bottom", 0.3)
+    nariz = t1((mz[0] + (44 if not gato else 26), mz[1] - 14))
+    tl.elipse(nariz[0], nariz[1], 16 * s, 12 * s, OUT if not gato else (255, 140, 160))
+    # orelha (caída de cachorro, pontuda de gato)
+    if gato:
+        for dx in (-40, 14):
+            tl.forma(T([(hx + dx - 24, hy - 52), (hx + dx + 26, hy - 56), (hx + dx - 4, hy - 112)]),
+                     lk["orelha"], None, lw - 2)
+    else:
+        bal = math.sin(t * (18 if corre else 4)) * (0.25 if corre else 0.06)
+        tl.forma(T(gira(rr_pts(-24, -10, 48, 108, 24), 0, 0, 0.25 + bal, 1, 1, hx - 30, hy - 48)), lk["orelha"],
+                 mix(lk["orelha"], OUT, 0.25), lw - 2)
+    # olho
+    olhos = p.get("olhos", "normal")
+    ox, oy = t1((hx + 24, hy - 20))
+    piscando = olhos == "normal" and ((t * 0.5 + hsh(X) * 2) % 1.0) < 0.06
+    if olhos == "fechado" or piscando:
+        tl.linha(T([(hx + 10 + dx, hy - 16 + 6 * math.sin(math.pi * (dx + 0) / 28)) for dx in range(0, 29, 4)]), 7 * s)
+    elif olhos == "feliz":
+        tl.linha(T([(hx + 10 + dx, hy - 14 - 9 * math.sin(math.pi * dx / 28)) for dx in range(0, 29, 4)]), 7 * s)
+    elif olhos == "enorme":
+        tl.circulo(ox, oy, 26 * s, (255, 255, 255), None, 6)
+        tl.circulo(ox + 6 * s * fl, oy + 2 * s, 11 * s, OUT, None, 0)
+    else:
+        r = 15 if olhos == "triste" else 13
+        tl.elipse(ox, oy, r * s, (r + 3) * s, OUT)
+        tl.circulo(ox + 4 * s * fl, oy - 5 * s, 5 * s, (255, 255, 255), None, 0)
+        if olhos == "triste":
+            tl.circulo(ox - 3 * s * fl, oy + 5 * s, 3 * s, (255, 255, 255), None, 0)
+            tl.linha(T([(hx + 4, hy - 52), (hx + 40, hy - 44)]), 7 * s)
+    if p.get("lagrima"):
+        k = (t * 1.6) % 1
+        c = t1((hx + 30, hy + 4 + 40 * k))
+        tl.forma([(c[0], c[1] - 12 * s), (c[0] + 9 * s, c[1] + 6 * s), (c[0], c[1] + 14 * s), (c[0] - 9 * s, c[1] + 6 * s)],
+                 (130, 210, 255), None, 3)
+    # boca e o que vai nela
+    boca = p.get("boca", "sorriso")
+    bx, by = mz[0] + 14, mz[1] + 20
+    if boca == "aberta":
+        tl.forma(T(ell_pts(bx, by + 8, 26, 18)), OUT, None, 0)
+        lg = t1((bx + 4, by + 16))
+        tl.elipse(lg[0], lg[1], 12 * s, 7 * s, (255, 110, 130))
+    elif boca == "reta" or p.get("prop"):
+        tl.linha(T([(bx - 26, by), (bx + 18, by)]), 6 * s)
+    else:
+        tl.linha(T([(bx - 26 + dx, by - 4 + 8 * math.sin(math.pi * dx / 40)) for dx in range(0, 41, 5)]), 6 * s)
+    prop = p.get("prop")
+    if prop:
+        _prop_bicho(tl, prop, T, (bx + 6, by + 4), s, t)
+    return t1((bx, by))
+
+
+def _prop_bicho(tl, prop, T, c, s, t):
+    x, y = c
+    if prop == "meia":                       # meia vermelha de Natal pendurada na boca
+        cor = (229, 57, 70)
+        tl.forma(T([(x - 20, y - 10), (x + 20, y - 10), (x + 22, y + 70), (x + 50, y + 88), (x + 40, y + 108),
+                    (x - 18, y + 92)]), cor, mix(cor, OUT, 0.2), 6)
+        tl.forma(T(rr_pts(x - 26, y - 18, 52, 24, 10)), (255, 255, 255), None, 5)
+    elif prop == "luva":                     # luva de lã
+        cor = (90, 170, 255)
+        tl.forma(T(rr_pts(x - 24, y - 4, 52, 76, 22)), cor, mix(cor, OUT, 0.2), 6)
+        tl.forma(T(rr_pts(x + 18, y + 10, 24, 34, 12)), cor, None, 5)
+        tl.forma(T(rr_pts(x - 26, y - 12, 56, 20, 8)), (255, 255, 255), None, 5)
+    elif prop == "cachecol":                 # cachecol listrado arrastando
+        for i in range(6):
+            cor = (46, 160, 90) if i % 2 else (255, 214, 63)
+            tl.forma(T(rr_pts(x - 10 - i * 34, y - 8 + i * 8 + 6 * math.sin(t * 6 + i), 40, 26, 8)), cor, None, 5)
+    elif prop == "estrela":                  # a estrela do topo da árvore
+        a, b = T([(x + 8, y - 6)])[0]
+        tl.brilho(a, b, 90 * s, (255, 236, 150), 0.4 + 0.1 * math.sin(t * 5))
+        tl.forma(star_pts(a, b, 46 * s, 20 * s), (255, 214, 63), None, 6)

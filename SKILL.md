@@ -30,7 +30,7 @@ Pergunte, numa mensagem só:
 2. **Ideia** do vídeo, se já tiver. Se não tiver, a skill sugere 3 a partir da pesquisa.
 3. **Voz**: ElevenLabs com a voz dela (precisa de `ELEVENLABS_API_KEY` e `ELEVENLABS_VOICE_ID` no `.env`), a voz dela clonada grátis no PC (Chatterbox, com uma amostra de 10 a 20 s; a amostra pode vir do link de um vídeo dela, e a skill procura sozinha o trecho limpo, mas antes pergunte se a voz é dela ou autorizada) ou voz grátis pronta (Kokoro, roda no PC).
 4. **Narrado ou diálogo?** Narrado: um narrador conta a história e os personagens reagem (o jeito de sempre). Diálogo: os personagens conversam entre si, cada um com a sua voz, sem narrador (ou com o narrador só no começo e no fim). A pessoa escolhe; se não disser, sugira pelo formato (história com briga, conversa ou piada de dois = diálogo; desafio, lista, oração, dica = narrado). Vai em `"modo"` no `falas.json` (`"narrado"` ou `"dialogo"`). Veja "Modo diálogo" no Passo 3.
-5. **Formato da tela**: Short em pé (1080x1920), vídeo normal deitado (1920x1080) ou os dois. Vai em `"tela"` no `falas.json` (`"vertical"` ou `"horizontal"`).
+5. **Formato da tela**: Short em pé (1080x1920), vídeo normal deitado (1920x1080) ou os dois. Vai em `"tela"` no `falas.json` (`"vertical"` ou `"horizontal"`). **Vídeo longo** (3 a 12 min, pra horas de exibição): deitado com `"formato": "longo"`; siga `referencias/video-longo.md` (abertura com um pedaço do fim, pergunta respondida no último terço, capítulos, virada a cada 60-90 s, final emocional e tela final).
 6. **Onde vai postar** (TikTok, YouTube, Instagram, Facebook, Kwai). Vai em `"plataformas"` no `falas.json`; sai um vídeo pra cada uma, com o volume certo dela.
 7. **Um vídeo ou a semana?** Se for a semana (ou vários), faça o calendário em lote (veja "Semana em lote").
 8. **Trilha**: feita em código pela skill (muda sozinha a cada vídeo) ou uma música que ela gerou numa IA de música (Suno, Udio, ElevenLabs Music...).
@@ -77,6 +77,9 @@ Regras que vêm dos vídeos que deram certo:
 - **Texto nunca em cima de rosto:** cartões, capa, legenda e balões não cobrem o rosto de nenhum personagem. O `rig.desenha` registra onde está cada rosto e o `medir.py` reprova ("rosto livre") se um texto cobrir. Se reprovar, mude o personagem ou a câmera da cena (o rosto fica no meio da tela; o texto de cartão fica na faixa de cima).
 - **Câmera sempre dentro do cenário:** zoom e posição da câmera nunca mostram além da borda do set (aparece uma faixa preta). O `medir.py` reprova ("sem borda preta"). Cuidado em cena com a câmera baixa ou com zoom menor que o resto: confira que o fim do cenário (`sets.Y1`, `sets.X0`/`X1`) fica fora do quadro.
 - **Medir 100% antes de entregar:** com qualquer AJUSTAR, corrija e renderize de novo. Nunca entregue nem poste vídeo que não passou em todas as metas.
+
+## Vídeo longo (quando pedirem vídeo longo, de vários minutos ou pra horas de exibição)
+Mesmo motor, deitado, com `"formato": "longo"` no `falas.json`. Regras em `referencias/video-longo.md`: os primeiros 10 s mostram um pedaço do fim; uma pergunta feita no começo só é respondida depois de 70% do vídeo; 3 a 6 capítulos com cartão na tela e na descrição; uma virada a cada 60-90 s; nada parado mais de 4 s; convite só nos últimos 30 s; tela final de 10-22 s. O `medir.py` confere tudo isso. Roteiro longo: ~2,3 a 2,6 palavras por segundo de vídeo.
 
 ## Passo 3: voz com a emoção do nicho
 Leia `referencias/vozes.md` e escolha o **perfil de voz do nicho** (tom, ritmo, pausas, energia).

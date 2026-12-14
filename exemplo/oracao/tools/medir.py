@@ -75,19 +75,29 @@ def main():
     falas = json.load(open(os.path.join(RAIZ, "falas.json"), encoding="utf-8"))
 
     # ---- duração e ritmo
+    longo = falas.get("formato") == "longo"
     q = quadros(v)
     dur = len(q) / 10
-    dmin, dmax = falas.get("duracao", [20, 40])
+    dmin, dmax = falas.get("duracao", [180, 720] if longo else [20, 40])
     ok(dmin <= dur <= dmax, "duração", f"{dur:.1f} s (meta: {dmin} a {dmax} s)")
     eventos = sorted(set([round(t, 2) for t in r.POPS] + [round(b["s"], 2) for b in f.blocos]))
-    pior = min(sum(1 for e in eventos if a <= e < a + 10) for a in np.arange(0, max(0.1, r.TE - 10), 1.0))
-    ok(pior >= 13, "eventos", f"pior janela de 10 s tem {pior} (meta 13+)")
+    if longo:
+        # vídeo longo: o ritmo é outro (há respiros), mas nunca mais de N s sem nada novo na tela
+        lim = falas.get("intervalo_max", 8)
+        fim_falas = tl["lines"][-1]["end"]
+        ev = [e for e in eventos if e <= fim_falas] + [fim_falas]
+        buraco = max(b - a for a, b in zip([0.0] + ev, ev))
+        ok(buraco <= lim, "eventos", f"maior intervalo sem nada novo {buraco:.1f} s (máx {lim})")
+    else:
+        pior = min(sum(1 for e in eventos if a <= e < a + 10) for a in np.arange(0, max(0.1, r.TE - 10), 1.0))
+        ok(pior >= 13, "eventos", f"pior janela de 10 s tem {pior} (meta 13+)")
     mov = np.abs(np.diff(q, axis=0)).mean(axis=(1, 2))
     parado, maior = 0, 0
     for m in mov:
         parado = parado + 1 if m < 0.6 else 0
         maior = max(maior, parado)
-    ok(maior / 10 <= 2.5, "movimento", f"maior trecho parado {maior / 10:.1f} s (máx 2,5)")
+    lim_p = 4.0 if longo else 2.5
+    ok(maior / 10 <= lim_p, "movimento", f"maior trecho parado {maior / 10:.1f} s (máx {lim_p})")
     # câmera passou da borda do cenário: faixa preta lisa num canto do quadro (o set acabou)
     borda = []
     for i, f_ in enumerate(q):
@@ -99,17 +109,41 @@ def main():
     ok(not borda, "sem borda preta", "a câmera nunca mostra fora do cenário" if not borda
        else f"fora do cenário em {borda[:6]} s (aproxime o zoom ou traga a câmera pra dentro do set)")
     q0 = quadro_ponta(v)
-    loop = np.abs(q0 - quadro_ponta(v, fim=True)).mean()
-    ok(loop < 6, "loop", f"diferença primeiro x último quadro {loop:.1f} (máx 6)")
+    if longo:
+        # vídeo longo não volta pro começo: termina numa tela final (YouTube põe os cards de fim nela)
+        sobra = r.TE - tl["lines"][-1]["end"]
+        ok(10 <= sobra <= 22, "tela final", f"{sobra:.1f} s depois da última fala (meta 10 a 22 s, pros elementos finais)")
+        # estrutura: pergunta no começo respondida só no fim, virada a cada 90 s no máximo, capítulos
+        caps = getattr(r, "CAPITULOS", [])
+        vir = sorted(getattr(r, "VIRADAS", []))
+        perg = getattr(r, "PERGUNTA", None)
+        prob = []
+        if len(caps) < 3 or caps[0][0] != 0 or any(b[0] - a[0] < 10 for a, b in zip(caps, caps[1:])):
+            prob.append("capítulos: 3 ou mais, o 1º em 0:00, cada um com 10 s ou mais")
+        marcas = [0.0] + vir + [tl["lines"][-1]["end"]]
+        gap = max(b - a for a, b in zip(marcas, marcas[1:]))
+        if gap > 90:
+            prob.append(f"{gap:.0f} s sem virada (máx 90)")
+        if not perg or perg[0] > 15 or perg[1] < 0.7 * r.TE:
+            prob.append("pergunta aberta até 15 s, respondida depois de 70% do vídeo")
+        ok(not prob, "estrutura longa", "; ".join(prob) if prob else
+           f"{len(caps)} capítulos, {len(vir)} viradas (maior intervalo {gap:.0f} s), pergunta em {perg[0]:.0f} s e resposta em {perg[1]:.0f} s")
+    else:
+        loop = np.abs(q0 - quadro_ponta(v, fim=True)).mean()
+        ok(loop < 6, "loop", f"diferença primeiro x último quadro {loop:.1f} (máx 6)")
 
     # ---- capa: o primeiro quadro é a capa do vídeo (feed, perfil, Shorts)
     from PIL import Image
-    tem_texto = bool(f.seek(0.0).textos)
+    tem_texto = bool(f.seek(0.0).textos) or longo     # longo: o texto vai na thumbnail, não no 1º quadro
     claro = float(np.asarray(q0, dtype=float).mean())
     suf = "_horizontal" if FORMATO == "horizontal" else ""
     falta = [n for n in [f"capa{suf}.png"] + (["thumb.jpg"] if FORMATO == "horizontal" else [])
              if not os.path.exists(os.path.join(RAIZ, "render", n))]
-    det = f"texto de capa no 0 s: {'sim' if tem_texto else 'NÃO'}; brilho {claro:.0f} (mín 40)"
+    if longo:   # vídeo longo: a capa é a thumbnail (quadro escolhido + texto), não o 1º quadro
+        claro = float(np.asarray(f.thumb().convert("L"), dtype=float).mean())
+        det = f"thumbnail com o texto da capa; brilho {claro:.0f} (mín 40)"
+    else:
+        det = f"texto de capa no 0 s: {'sim' if tem_texto else 'NÃO'}; brilho {claro:.0f} (mín 40)"
     if FORMATO == "horizontal" and not falta:
         th = os.path.join(RAIZ, "render", "thumb.jpg")
         tam = Image.open(th).size
@@ -142,13 +176,23 @@ def main():
     menor = min(leg) if leg else ui.LEG_TAM
     ok(menor >= ui.LEG_MIN * 0.99, "legenda grande", f"menor legenda {menor:.0f} (mín {ui.LEG_MIN})")
 
-    # ---- CTA
+    # ---- CTA (pedido de inscrição em qualquer língua do canal)
+    PEDE = ("inscrev", "segue", "siga ", "subscri", "follow", "suscr")
     txt = [l["caption"].lower() for l in tl["lines"]]
-    meio = [c for c in txt[:-1] if "inscrev" in c or "segue" in c or "siga" in c]
-    ok(not meio, "sem pedir inscrição no meio", "ok" if not meio else f"achei: {meio}")
-    ult = tl["lines"][-1]["caption"]
-    pal = [w for w in ult.split() if w.isupper() and len(w) > 2]
-    ok(len(pal) == 1, "CTA de uma palavra", f"palavra do comentário: {pal}")
+    if longo:
+        # vídeo longo: nenhum pedido antes dos últimos 30 s (corta a história); no fim, um convite curto
+        corte = tl["lines"][-1]["end"] - 30
+        meio = [l["caption"] for l in tl["lines"] if l["start"] < corte and any(p in l["caption"].lower() for p in PEDE + ("comment", "coment"))]
+        ok(not meio, "sem pedir nada no meio", "ok" if not meio else f"achei: {meio}")
+        fim = " ".join(txt[-3:])
+        ok("?" in fim or any(p in fim for p in PEDE + ("comment", "coment")), "convite no fim",
+           "as últimas falas chamam pra comentar" if "?" in fim or "comment" in fim or "coment" in fim else "ponha uma pergunta ou convite nas últimas falas")
+    else:
+        meio = [c for c in txt[:-1] if any(p in c for p in PEDE)]
+        ok(not meio, "sem pedir inscrição no meio", "ok" if not meio else f"achei: {meio}")
+        ult = tl["lines"][-1]["caption"]
+        pal = [w for w in ult.split() if w.isupper() and len(w) > 2]
+        ok(len(pal) == 1, "CTA de uma palavra", f"palavra do comentário: {pal}")
 
     # ---- áudio
     a = audio(v)
@@ -190,7 +234,8 @@ def main():
     ok(not sujos, "metadados limpos", ("; ".join(sujos) + " (rode tools/limpa.py nesses arquivos)") if sujos
        else "vídeos e capas sem nome de programa, data ou EXIF")
     narr = sum(l["end"] - l["start"] for l in tl["lines"]) / tl["duration"]
-    ok(narr > 0.6, "narração", f"voz em {narr * 100:.0f}% do tempo")
+    lim_n = 0.5 if longo else 0.6        # longo tem respiro emocional e tela final sem voz
+    ok(narr > lim_n, "narração", f"voz em {narr * 100:.0f}% do tempo (mín {lim_n * 100:.0f}%)")
 
     # ---- direção de voz
     perfil = falas.get("ritmo", {})
