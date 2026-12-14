@@ -332,6 +332,24 @@ def main():
         ini = max(0.0, ws[0]["s"] - 0.06)
         fim = min(len(x) / SR, ws[-1]["e"] + 0.18)
         seg = fade(x[int(ini * SR):int(fim * SR)])
+        # fala acima do limite de palavras por segundo (o medir.py reprova): no Kokoro, grava de novo mais devagar
+        lim = cfg.get("ritmo", {}).get("palavras_por_s_max", 3.3)
+        vel = len(pal) / max(0.1, len(seg) / SR)
+        velo = L.get("velocidade") or v.get("velocidade", 1.0)
+        for _ in range(3):
+            if not (v["motor"] == "kokoro" and len(pal) >= 4 and vel > lim and velo > 0.6):
+                break
+            velo = round(max(0.6, velo * lim * 0.92 / vel), 2)
+            L2 = dict(L, velocidade=velo)
+            x = ler_audio(MOTORES["kokoro"](L2, v, base))
+            if v.get("tom"):
+                x = tom(x, v["tom"])
+            ws = tempos_estimados(x, pal)
+            ini = max(0.0, ws[0]["s"] - 0.06)
+            fim = min(len(x) / SR, ws[-1]["e"] + 0.18)
+            seg = fade(x[int(ini * SR):int(fim * SR)])
+            print(f"   fala {L['id']} rápida ({vel:.1f} palavras/s): gravei de novo em velocidade {velo}")
+            vel = len(pal) / max(0.1, len(seg) / SR)
         ws = [{"s": w["s"] - ini, "e": w["e"] - ini} for w in ws]
         cortes[L["id"]] = (seg, ws)
         print(f"{L['id']:>2} {L['quem']:<6} {len(seg) / SR:5.2f}s  {sem_tags(L['fala'])}")
