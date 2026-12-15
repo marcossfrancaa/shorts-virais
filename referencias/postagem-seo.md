@@ -24,6 +24,14 @@ Escreva 3 títulos em moldes diferentes, cada um com uma ideia de capa (3 a 6 pa
 - **Verdade e variação (0-2):** o vídeo entrega o que promete e o molde não repete os últimos vídeos do canal?
 Com o vidIQ conectado, compare também com a nota de título dele. Entregue o vencedor com a nota e uma frase de motivo, e os outros dois abaixo (servem de teste A/B quando a plataforma deixar).
 
+### Título e capa modelados dos virais (todo vídeo)
+Antes de escrever o título, pegue os títulos e as capas dos 3 a 5 virais da pesquisa (os mesmos outliers do Passo 1: canal parecido, últimos 3 meses). De cada um, anote o que faz clicar: a **emoção** (medo, curiosidade, choque, alívio, polêmica), o **molde** (ex.: "A prova de que X... e por isso é assustador", "Ninguém te conta isso sobre X"), a palavra buscada e o que a capa mostra. Depois escreva o nosso com **o mesmo sentido e o mesmo gatilho**, sobre o nosso vídeo, com palavras nossas.
+- **Nunca cópia:** nem o título do viral com uma palavra trocada, nem 4 palavras seguidas iguais às dele (fora a palavra buscada do nicho), nem a mesma capa (mesma composição, cores e texto). Título e capa copiados vão pior: o público e a plataforma reconhecem como cópia e o vídeo vira conteúdo repetido.
+- Pode pedir a uma IA 5 versões a partir do molde e da emoção, nunca "reescreva este título". A escolha final passa pelas regras de título desta seção.
+- Promete só o que o nosso vídeo entrega: o molde do viral não autoriza prometer o que o nosso não mostra.
+- Anote no `historico` de qual viral veio o molde (o link e o molde em palavras, não o título dele).
+- Um dos 3 títulos com nota (acima) é o modelado; ele só ganha se tiver a nota mais alta.
+
 ## 3. Descrição (YouTube)
 - **1ª linha** (é o que aparece antes do "mais"): palavra-chave principal + gancho, numa frase natural.
 - 2 a 4 frases contando o vídeo com as variações da pesquisa, sem encher de palavra-chave.
