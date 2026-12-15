@@ -2,6 +2,12 @@
 
 A versão é a data (ano.mês.dia). Antes de cada vídeo, rode `python atualizar.py`: ele compara com o GitHub e mostra o que mudou aqui.
 
+## 2026.12.15.1
+- **Subnicho validado antes do canal:** canal novo (ou mudança de nicho) começa escolhendo um subnicho estreito e só segue se tiver pelo menos 3 vídeos de canais sem o criador aparecendo, com 1 milhão de views ou mais no último ano. Passo novo em `referencias/canal-youtube.md` (seção 0) e no SKILL.md.
+- **Outlier só de canal parecido:** vídeo em que o criador aparece ou é conhecido não conta como prova de tema (a view veio da pessoa). Regra no Passo 1 e em `pesquisa-outliers.md`.
+- **Transcrição do vencedor:** ler a transcrição dos melhores (vidIQ ou "Mostrar transcrição") pra marcar em que segundo entra cada parte e copiar o ritmo, nunca o texto; olhar capa e título dele e fazer os nossos diferentes.
+- **Meta de 30 vídeos e seguir a onda:** não trocar de nicho nem de formato antes de uns 30 vídeos; quando um vídeo pega, os próximos 3 a 5 ficam no mesmo assunto. Em `canal-youtube.md` (rotina) e no Passo 0,5.
+
 ## 2026.12.14.8
 - **Convite curto pra seguir/se inscrever perto do fim (todo vídeo):** o motor desenha sozinho uma pílula vermelha com sininho no alto da zona segura (`ui.inscreva`), com o texto pela língua do roteiro ("SIGA PRA MAIS", "FOLLOW FOR MORE"; no vídeo longo "INSCREVA-SE", "SUBSCRIBE"). No Short entra nos últimos ~3 s e some antes da emenda, então o loop continua fechando na capa; no longo entra uns 5 s antes da última fala acabar e fica ~6 s, antes da tela final. Texto comprido diminui pra caber na zona segura. `"inscricao"` no `falas.json` muda o texto, a hora e a altura, ou desliga. O `medir.py` ganhou a meta "convite pra seguir" (aparece, só perto do fim, nunca na emenda). Continua valendo: nada de pedir inscrição no meio.
 

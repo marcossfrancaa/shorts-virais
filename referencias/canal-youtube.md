@@ -2,6 +2,13 @@
 
 Quando a pessoa pedir pra criar ou arrumar o canal, a skill entrega **tudo preenchido**, em blocos pra copiar, e o passo a passo de onde colar. Quem clica e salva é o dono do canal.
 
+## 0. Escolher e validar o subnicho (canal novo ou mudança de nicho)
+Canal que fala de tudo demora muito mais pra o algoritmo achar o público. Escolha um **subnicho**: um pedaço estreito de um nicho grande (ex.: "curiosidades" é largo; "curiosidades do universo" é subnicho; "história" é largo; "tragédias históricas" é subnicho).
+1. Liste com a pessoa 3 a 5 assuntos de que ela gosta ou entende (fazer vídeo do que se gosta aguenta o ritmo de postar).
+2. Pra cada um, pesquise no YouTube (e no vidIQ, se estiver conectado) os vídeos do **último ano** com mais views, **só de canais sem o criador aparecendo** no mesmo tipo de vídeo (veja `pesquisa-outliers.md`).
+3. **Passa** se tiver pelo menos 3 vídeos assim com 1 milhão de views ou mais no último ano, de canais diferentes, de preferência algum de canal pequeno (prova que é o tema, não o canal). Se só tem vídeo de gente que aparece, ou só antigos, o subnicho não está provado: troque.
+4. Mostre o resultado em poucas linhas (subnicho, os vídeos que provaram, de onde) e espere a pessoa escolher. Todo vídeo do canal fica dentro desse subnicho.
+
 ## 1. Antes: o posicionamento (1 frase)
 Pra quem é o canal, o que entrega e com que frequência. Ex.: "Orações curtas de 1 minuto pra começar o dia com Deus, todo dia às 6h." Tudo abaixo sai desta frase e da pesquisa de SEO (`referencias/postagem-seo.md`).
 
@@ -34,6 +41,8 @@ Imagens de foto, banner e marca d'água: **o mesmo estilo de arte dos vídeos** 
 
 ## 5. Rotina que faz crescer
 - Mesmo horário e mesma frequência (melhor 1 por dia bem feito que 5 iguais).
+- **Meta de 30 vídeos no subnicho antes de julgar o canal.** No começo é normal ter pouca view; não troque de nicho nem de formato antes de uns 30 vídeos (ou uns 3 meses). Até lá, julgue cada vídeo pela retenção e por "continuaram assistindo", não pelo total de views. Diga isso à pessoa ao montar o canal, sem prometer prazo nem valor.
+- **Quando um vídeo pega, siga a onda:** os próximos 3 a 5 vídeos no mesmo assunto (outra situação, mesma estrutura), enquanto ele ainda sobe. Um vídeo que pega costuma puxar os anteriores do canal junto.
 - Depois de cada vídeo: comente a pergunta do CTA, fixe, curta o comentário e curta o vídeo, ponha o vídeo na playlist do tema (não é automático); responda os primeiros comentários (`referencias/postagem-seo.md`, seção 9).
 - A cada 48 h, leia as métricas (`referencias/metricas.md`) e ajuste o próximo.
 - Repostar o mesmo vídeo no TikTok, Instagram e Facebook, cada um com o arquivo de volume da plataforma.
