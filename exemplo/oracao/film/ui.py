@@ -358,11 +358,15 @@ def rebobina(tl, k):
 
 
 # ------------------------------------------------------------------ convite pra seguir / se inscrever
-# Regra geral (Short e vídeo longo): um convite curto perto do fim, nunca no meio.
+# Regra geral (Short e vídeo longo): o convite entra onde a maior parte do público ainda está assistindo
+# (veja referencias/cta-inscricao.md), nunca no meio de uma queda da curva.
 # Short: entra nos últimos ~3 s e some antes da emenda do loop (o último quadro continua igual à capa).
-# Longo: entra uns 5 s antes da última fala acabar e fica ~6 s (dentro dos últimos 30 s).
-# Texto padrão pela "lingua" do falas.json; "inscricao": {"texto": ..., "inicio": s, "y": ...} muda,
-# "inscricao": false desliga (só com motivo anotado).
+#   Se a duração média do canal mostra que muita gente sai antes, "inicio" adianta (até a metade do vídeo).
+# Longo: dois convites. Um no pico de atenção, "meio": s (um pouco antes da duração média do canal,
+#   num trecho sem queda, logo depois de uma resposta ou virada), junto com uma fala curta que promete
+#   o que vem nos próximos vídeos; e outro uns 5 s antes da última fala acabar (fica ~6 s).
+# Texto padrão pela "lingua" do falas.json; "inscricao": {"texto": ..., "inicio": s, "meio": s, "y": ...}
+# muda, "inscricao": false desliga (só com motivo anotado).
 CONVITE_TEXTO = {
     "curto": {"pt": "SIGA PRA MAIS", "en": "FOLLOW FOR MORE", "es": "SÍGUENOS PARA MÁS"},
     "longo": {"pt": "INSCREVA-SE", "en": "SUBSCRIBE", "es": "SUSCRÍBETE"},
@@ -386,7 +390,13 @@ def convite_cfg(cfg, longo, TE, fim_fala):
         t1 = TE                      # fim = emenda do loop: encolhe e some antes dela
     if "inicio" in c:                # segundos antes do fim (TE) em que o convite entra
         t0 = max(0.0, TE - float(c["inicio"]))
-    return {"texto": texto.upper(), "t0": t0, "t1": t1, "y": c.get("y")}
+    janelas = [(t0, t1)]
+    meio = c.get("meio") if longo else None
+    if isinstance(meio, (int, float)) and meio is not True:   # convite no pico de atenção (só no longo)
+        janelas.insert(0, (float(meio), min(TE, float(meio) + 6.0)))
+    return {"texto": texto.upper(), "t0": t0, "t1": t1, "y": c.get("y"), "janelas": janelas,
+            "meio": janelas[0][0] if len(janelas) > 1 else None, "meio_off": c.get("meio") is False,
+            "inicio_cfg": "inicio" in c}
 
 
 def inscreva(tl, t, conv):
@@ -395,7 +405,10 @@ def inscreva(tl, t, conv):
     o sino balança, e encolhe antes de conv["t1"]."""
     if not conv:
         return
-    t0, t1 = conv["t0"], conv["t1"]
+    jan = [j for j in conv.get("janelas", [(conv["t0"], conv["t1"])]) if j[0] - 0.05 <= t < j[1]]
+    if not jan:
+        return
+    t0, t1 = jan[0]
     k = pop_in(t, t0, 0.35) * (1 - ease.inQ(clamp((t - (t1 - 0.45)) / 0.3)))
     if k <= 0.01 or t >= t1:
         return

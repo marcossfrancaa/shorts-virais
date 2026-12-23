@@ -2,6 +2,13 @@
 
 A versão é a data (ano.mês.dia). Antes de cada vídeo, rode `python atualizar.py`: ele compara com o GitHub e mostra o que mudou aqui.
 
+## 2026.12.22.1
+- **Convite de inscrição no ponto certo, com promessa** (novo `referencias/cta-inscricao.md`): antes do vídeo, ler a duração média do canal (Studio > Análises > Conteúdo) e a curva de retenção, e pôr o convite um pouco antes da duração média, num trecho sem queda, logo depois de o vídeo entregar algo. A frase promete o que vem nos próximos vídeos, nunca "ajuda o canal". Passo 0,5 (item 5) e Passo 2.
+- **Vídeo longo:** convite no pico de atenção com `"inscricao": {"meio": s}` (pílula ~6 s + fala com a promessa), além do convite do fim. Sem dados: depois da 1ª virada, entre 25% e 40% do vídeo. `referencias/video-longo.md` atualizado.
+- **Short:** com duração média perto de 100% o convite do fim já é o pico; com média bem abaixo, `"inicio"` pode adiantar o convite até a metade do vídeo.
+- `medir.py`: metas novas "convite no pico" (longo) e "convite com promessa" (reprova "ajuda o canal" e parecidos); o pedido no meio do longo só passa dentro do convite do pico.
+- `metricas.py`: sugere o segundo do convite ("convite de inscrição por volta de X s") a partir da duração média e da curva.
+
 ## 2026.12.15.2
 - **Título e capa modelados dos virais:** antes de escrever o título, pegar os títulos e as capas dos virais da pesquisa, anotar a emoção e o molde que fazem clicar e escrever o nosso com o mesmo sentido e gatilho, com palavras nossas. Nunca cópia: nem o título com uma palavra trocada, nem 4 palavras seguidas iguais, nem a mesma capa. IA pode gerar versões a partir do molde, nunca "reescreva este título". Em `referencias/postagem-seo.md` (um dos 3 títulos com nota é o modelado) e no Passo 6.
 

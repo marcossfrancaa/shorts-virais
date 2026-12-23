@@ -163,6 +163,23 @@ def do_csv(caminho):
             ("retencao_ratio" if pos_pct else "retencao"): pontos}
 
 
+
+def ponto_convite(ret, avd, dur):
+    """Onde pôr o convite de inscrição: um pouco antes da duração média, num trecho da curva sem queda
+    (enquanto a maior parte do público ainda está assistindo). Veja referencias/cta-inscricao.md."""
+    if not avd or not dur:
+        return None
+    alvo = 0.9 * avd
+    trechos = []
+    for (t0, r0), (t1, r1) in zip(ret, ret[1:]):
+        if t1 > t0 and 0.15 * dur <= t0 <= avd:
+            trechos.append(((r0 - r1) / (t1 - t0), t0))
+    if trechos:
+        vel = sorted(v for v, _ in trechos)
+        calmo = [t for v, t in trechos if v <= vel[len(vel) // 2]] or [t for _, t in trechos]
+        return min(calmo, key=lambda t: abs(t - alvo))
+    return max(0.15 * dur, alvo)
+
 def analisa(m, nicho):
     from film import Filme
     f = Filme()
@@ -190,17 +207,24 @@ def analisa(m, nicho):
         if t1 <= 3:
             regras.append("gancho: o primeiro segundo tem que mostrar o conflito acontecendo, sem apresentação nem cartão de título; pergunta mais curta e mais estranha")
         elif "inscrev" in txt.lower() or "segue" in txt.lower():
-            regras.append("tirar pedido de inscrição/seguir do meio do vídeo")
+            regras.append("o convite de inscrição caiu numa queda: troque o pedido por uma promessa do que vem e mova pro trecho sem queda antes da duração média (referencias/cta-inscricao.md)")
         elif t0 > dur * 0.8:
             regras.append("final: chegar mais rápido na virada; CTA logo depois")
         else:
             regras.append(f"meio ({t0:.0f}s): mais eventos nessa cena (corte, pop, tremida) ou cortar a fala \"{txt[:30]}\"")
     avd = m.get("duracao_media_s")
     pct = m.get("duracao_media_pct") or (avd / dur * 100 if avd else None)
+    avd = avd or (pct * dur / 100 if pct else None)
     if pct and pct >= 95:
         regras.append(f"duração média {pct:.0f}%: estrutura funcionando, manter e testar só o gancho")
     elif pct and pct < 70:
         regras.append(f"duração média {pct:.0f}%: a pessoa sai antes do fim; cortar a parte onde a curva cai e trocar por algo mais forte (se o vídeo passa de 40 s, encurte pra 20-40 s)")
+    pc = ponto_convite(ret, avd, dur)
+    if pc is not None:
+        if pct and pct >= 90:
+            regras.append(f"convite de inscrição: a média ({pct:.0f}%) chega perto do fim, então o convite do fim já está no pico; mantenha, com promessa do que vem")
+        else:
+            regras.append(f"convite de inscrição por volta de {pc:.0f} s (antes da duração média de {avd or pct * dur / 100:.0f} s, num trecho sem queda), dizendo o que a pessoa ganha nos próximos vídeos")
     sw = m.get("assistiram_pct")
     if sw is not None and sw < 70:
         regras.append(f"só {sw:.0f}% assistiram (o resto deslizou): trocar o primeiro quadro e a primeira frase")

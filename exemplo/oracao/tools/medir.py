@@ -10,7 +10,8 @@ Metas (vêm dos vídeos que deram certo e das regras do YouTube/TikTok):
     deitado: 5% de margem): nada embaixo (nome, descrição, título do Shorts), nada na coluna dos botões
   - nenhum texto em cima do rosto de um boneco; legenda nunca menor que o mínimo (some no celular)
   - nada de "se inscreva" no meio; CTA de uma palavra só no fim
-  - convite curto pra seguir/se inscrever na tela só perto do fim (Short: some antes da emenda do loop)
+  - convite curto pra seguir/se inscrever na tela perto do fim (Short: some antes da emenda do loop);
+    no longo também um no pico de atenção, antes da duração média, com fala que promete (cta-inscricao.md)
   - narração do começo ao fim, voz 15 dB acima do resto, volume no padrão de cada plataforma, sem buraco de silêncio > 1 s
   - voz: não apressada (palavras/s dentro do limite do nicho), com respiros, sem fala robótica (energia variando)
 
@@ -180,11 +181,36 @@ def main():
     # ---- CTA (pedido de inscrição em qualquer língua do canal)
     PEDE = ("inscrev", "segue", "siga ", "subscri", "follow", "suscr")
     txt = [l["caption"].lower() for l in tl["lines"]]
+    # convite que pede ajuda em vez de prometer (a pessoa se inscreve pelo que vem, não pra ajudar o canal)
+    MENDIGA = ("ajuda o canal", "ajude o canal", "ajudar o canal", "apoia o canal", "apoie o canal", "ajuda a gente",
+               "help the channel", "support the channel", "help us grow", "help me grow",
+               "ayuda al canal", "apoya el canal", "apoya al canal")
+    pede_ajuda = [l["caption"] for l in tl["lines"] if any(m in l["caption"].lower() for m in MENDIGA)]
+    ok(not pede_ajuda, "convite com promessa", "ok" if not pede_ajuda else
+       f"pede ajuda em vez de prometer: {pede_ajuda[:2]} (diga o que a pessoa ganha nos próximos vídeos; referencias/cta-inscricao.md)")
+    conv = f.convite or {}
+    jm = conv.get("janelas", [])[0] if conv.get("meio") is not None else None
     if longo:
-        # vídeo longo: nenhum pedido antes dos últimos 30 s (corta a história); no fim, um convite curto
+        # vídeo longo: pedido só no convite do pico de atenção ("meio") e nos últimos 30 s
         corte = tl["lines"][-1]["end"] - 30
-        meio = [l["caption"] for l in tl["lines"] if l["start"] < corte and any(p in l["caption"].lower() for p in PEDE + ("comment", "coment"))]
-        ok(not meio, "sem pedir nada no meio", "ok" if not meio else f"achei: {meio}")
+        def no_pico(l):
+            return jm is not None and l["end"] >= jm[0] - 2 and l["start"] <= jm[1] + 8
+        meio = [l["caption"] for l in tl["lines"] if l["start"] < corte and not no_pico(l)
+                and any(p in l["caption"].lower() for p in PEDE + ("comment", "coment"))]
+        ok(not meio, "sem pedir nada no meio", "ok" if not meio else f"achei: {meio} (fora do convite do pico)")
+        if f.convite is None or conv.get("meio_off"):
+            ok(True, "convite no pico", "desligado no falas.json; anote o motivo")
+        elif jm is None:
+            ok(False, "convite no pico", "falta \"inscricao\": {\"meio\": s}: ponha um pouco antes da duração média "
+               "do canal, num trecho sem queda (referencias/cta-inscricao.md); sem dados, depois da 1ª virada, entre 25% e 40%")
+        else:
+            fala = [l["caption"] for l in tl["lines"] if no_pico(l) and any(p in l["caption"].lower() for p in PEDE)]
+            prob = []
+            if not 0.15 * r.TE <= jm[0] <= 0.6 * r.TE:
+                prob.append(f"em {jm[0]:.0f} s, fora de 15% a 60% do vídeo")
+            if not fala:
+                prob.append("sem fala de convite com promessa junto da pílula")
+            ok(not prob, "convite no pico", "; ".join(prob) if prob else f"em {jm[0]:.0f} s ({jm[0] / r.TE * 100:.0f}% do vídeo): \"{fala[0]}\"")
         fim = " ".join(txt[-3:])
         ok("?" in fim or any(p in fim for p in PEDE + ("comment", "coment")), "convite no fim",
            "as últimas falas chamam pra comentar" if "?" in fim or "comment" in fim or "coment" in fim else "ponha uma pergunta ou convite nas últimas falas")
@@ -200,9 +226,10 @@ def main():
         ok(True, "convite pra seguir", "desligado no falas.json (\"inscricao\": false); anote o motivo")
     else:
         fim_fala = tl["lines"][-1]["end"]
-        limite = (fim_fala - 30) if longo else 0.7 * r.TE
+        # Short: perto do fim; com "inicio" (média do canal mostrou que saem antes), a partir da metade
+        limite = (fim_fala - 30) if longo else (0.5 if conv.get("inicio_cfg") else 0.7) * r.TE
         vistos = [round(t, 2) for t in np.arange(0, r.TE, 0.1) if f.seek(t).convite]
-        cedo = [t for t in vistos if t < limite]
+        cedo = [t for t in vistos if t < limite and not (jm and jm[0] - 0.1 <= t <= jm[1] + 0.1)]
         prob = []
         if not vistos:
             prob.append("não aparece (veja ui.inscreva e o \"inscricao\" do falas.json)")
@@ -211,7 +238,7 @@ def main():
         if not longo and vistos and max(vistos) > r.TE - 0.15:
             prob.append("ainda na tela na emenda do loop")
         ok(not prob, "convite pra seguir", "; ".join(prob) if prob else
-           f"\"{f.convite['texto']}\" de {vistos[0]:.1f} a {vistos[-1]:.1f} s, perto do fim")
+           f"\"{f.convite['texto']}\" de {vistos[0]:.1f} a {vistos[-1]:.1f} s" + (" (e no pico)" if jm else ", perto do fim"))
 
     # ---- áudio
     a = audio(v)
